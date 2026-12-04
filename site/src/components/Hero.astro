@@ -1,0 +1,56 @@
+---
+import type { Home } from '../lib/listings/load';
+interface Props { homes: Home[] }
+const { homes } = Astro.props;
+// Prefer each home's lead Guesty photo; brand hero images are the fallback.
+const slides = homes.map((h) => h.photos[0]?.url ?? h.brand.hero);
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="slides" aria-hidden="true">
+    {slides.map((url, i) => (
+      <div class="slide" style={`background-image:url(${url}); animation-delay:${i * 8}s`}></div>
+    ))}
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="content container">
+    <p class="eyebrow">Big Bear Lake · Palm Springs · Laughlin</p>
+    <h1 id="hero-title">
+      <span class="line">Mountain mornings.</span>
+      <span class="line">Desert evenings.</span>
+      <span class="line">River days.</span>
+    </h1>
+    <p class="lede"><span class="script">Book direct</span> with your host — three designer homes, one standard of care.</p>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; min-height: calc(100svh - var(--header-h)); display: flex; align-items: flex-end; color: var(--ivory); overflow: hidden; background: var(--black); }
+  .slides { position: absolute; inset: 0; }
+  .slide {
+    position: absolute; inset: -2%; background-size: cover; background-position: center;
+    opacity: 0; animation: heroCycle 24s infinite; will-change: opacity, transform;
+  }
+  .slide:first-child { opacity: 1; }
+  @keyframes heroCycle {
+    0% { opacity: 0; transform: scale(1.0); }
+    6% { opacity: 1; }
+    33% { opacity: 1; }
+    40% { opacity: 0; transform: scale(1.08); }
+    100% { opacity: 0; transform: scale(1.08); }
+  }
+  .shade { position: absolute; inset: 0; background:
+    linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.78) 100%); }
+  .content { position: relative; padding-bottom: calc(48px + clamp(3rem, 7vw, 6rem)); padding-top: 6rem; }
+  .eyebrow { color: var(--gold); margin-bottom: 1.4rem; }
+  h1 { color: var(--ivory); font-size: clamp(2.6rem, 1.6rem + 4.8vw, 6.4rem); line-height: 1.02; max-width: 14ch; margin-bottom: 1.6rem; }
+  .line { display: block; }
+  .line:nth-child(2) { font-style: italic; padding-left: .6em; }
+  .line:nth-child(3) { padding-left: 1.2em; }
+  .lede { max-width: 34rem; font-size: var(--step-1); color: rgba(247,241,227,.88); line-height: 1.5; }
+  .lede .script { font-size: 1.9em; vertical-align: -0.12em; margin-right: .15em; }
+  @media (max-width: 620px) { .line:nth-child(2), .line:nth-child(3) { padding-left: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+    .slide:not(:first-child) { display: none; }
+  }
+</style>

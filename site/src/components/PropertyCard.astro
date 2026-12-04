@@ -1,0 +1,35 @@
+---
+import type { Home } from '../lib/listings/load';
+import { formatMoney } from '../lib/booking/price';
+interface Props { home: Home }
+const { home: h } = Astro.props;
+---
+<article class="card" data-card data-slug={h.brand.slug} data-listing={h.brand.guestyListingId}
+  data-collection={h.brand.collection} data-accommodates={h.accommodates} style={`--a1:${h.brand.accent1}`}>
+  <a class="media" href={`/stays/${h.brand.slug}`} data-link tabindex="-1" aria-hidden="true">
+    <img src={h.photos[0]?.url ?? h.brand.hero} alt="" loading="lazy" />
+    <span class="badge"><img src={h.brand.logo} alt="" width="72" height="72" loading="lazy" /></span>
+  </a>
+  <div class="body">
+    <p class="eyebrow">{h.brand.collection} · {h.brand.city}, {h.brand.region}</p>
+    <h3><a href={`/stays/${h.brand.slug}`} data-link>{h.brand.name}</a></h3>
+    <p class="stats">{h.bedrooms} bedrooms · {h.bathrooms} baths · {h.accommodates} guests</p>
+    <p class="price" data-price>{h.basePrice ? `From ${formatMoney(h.basePrice, h.currency ?? 'USD')} / night` : ''}</p>
+  </div>
+</article>
+
+<style>
+  .card { display: grid; gap: 1.2rem; }
+  .media { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sand); }
+  .media > img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .card:hover .media > img { transform: scale(1.04); }
+  .badge { position: absolute; left: 1rem; bottom: 1rem; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  .badge img { width: 100%; height: 100%; object-fit: cover; }
+  h3 { margin: .2rem 0 .3rem; font-size: var(--step-2); }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .stats { color: var(--ink-muted); font-size: var(--step--1); margin: 0; }
+  .price { font-family: var(--font-display); font-style: italic; font-size: var(--step-1); margin: .4rem 0 0; }
+  .card[data-state="unavailable"] { opacity: .55; }
+  .card :global(.status) { font-size: var(--step--1); letter-spacing: .14em; text-transform: uppercase; font-weight: 600; margin-top: .5rem; }
+</style>

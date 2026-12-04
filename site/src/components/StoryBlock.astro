@@ -1,0 +1,25 @@
+---
+import Ornament from './Ornament.astro';
+interface Props { image: string; imageAlt: string; eyebrow: string; title: string; flip?: boolean; tone?: 'ivory' | 'sand' }
+const { image, imageAlt, eyebrow, title, flip = false, tone = 'ivory' } = Astro.props;
+---
+<section class:list={['story', 'section', { 'section--sand': tone === 'sand', flip }]}>
+  <div class="container grid">
+    <figure class="img" data-reveal><img src={image} alt={imageAlt} loading="lazy" /></figure>
+    <div class="text" data-reveal>
+      <p class="eyebrow">{eyebrow}</p>
+      <h2>{title}</h2>
+      <Ornament align="left" />
+      <slot />
+    </div>
+  </div>
+</section>
+<style>
+  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .flip .img { order: 2; }
+  .img { margin: 0; aspect-ratio: 5 / 4; overflow: hidden; }
+  .img img { width: 100%; height: 100%; object-fit: cover; }
+  h2 { font-size: var(--step-3); max-width: 16ch; }
+  .text :global(p:not(.eyebrow)) { max-width: 34rem; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .flip .img { order: 0; } }
+</style>

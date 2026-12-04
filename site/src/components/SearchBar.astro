@@ -1,0 +1,69 @@
+---
+import { properties } from '../config/properties';
+---
+<div class="searchbar-wrap">
+  <form class="searchbar container" action="/stays" method="get" role="search" aria-label="Find your stay" data-searchbar>
+    <div class="cell">
+      <label for="sb-dest">Destination</label>
+      <select id="sb-dest" name="dest">
+        <option value="">All three homes</option>
+        {properties.map((p) => <option value={p.collection}>{p.destination}</option>)}
+      </select>
+    </div>
+    <div class="cell">
+      <label for="sb-dates">Dates</label>
+      <input id="sb-dates" type="text" placeholder="Add dates" readonly />
+      <input type="hidden" name="in" />
+      <input type="hidden" name="out" />
+    </div>
+    <div class="cell">
+      <label for="sb-guests">Guests</label>
+      <select id="sb-guests" name="guests">
+        {Array.from({ length: 16 }, (_, i) => <option value={i + 1} selected={i === 1}>{i + 1} {i === 0 ? 'guest' : 'guests'}</option>)}
+      </select>
+    </div>
+    <button class="btn btn-gold" type="submit">Check availability</button>
+  </form>
+</div>
+
+<style>
+  .searchbar-wrap { position: sticky; top: var(--header-h); z-index: 30; margin-top: -48px; padding-inline: var(--gutter); }
+  .searchbar {
+    display: grid; grid-template-columns: 1.1fr 1.3fr 0.9fr auto; align-items: stretch;
+    background: var(--ivory); box-shadow: 0 20px 60px rgba(0,0,0,.16); padding: 0; max-width: 1080px;
+    border: 1px solid rgba(212,180,119,.5);
+  }
+  .cell { display: grid; padding: .85rem 1.4rem; border-right: 1px solid var(--line); }
+  label { font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; color: var(--ink-muted); }
+  select, .cell :global(input) { border: 0; background: transparent; padding: .2rem 0; font-size: var(--step-0); font-family: var(--font-display); cursor: pointer; min-height: 32px; }
+  select:focus-visible, .cell :global(input:focus-visible) { outline: 2px solid var(--gold-deep); outline-offset: 2px; }
+  .btn { border-radius: 0; margin: -1px; }
+  @media (max-width: 860px) {
+    .searchbar-wrap { position: relative; top: auto; margin-top: -32px; }
+    .searchbar { grid-template-columns: 1fr 1fr; }
+    .cell:nth-child(1) { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); }
+    .cell:nth-child(3) { border-right: 0; }
+    .btn { grid-column: 1 / -1; margin: 0; }
+  }
+</style>
+
+<script>
+  import { dateRange } from '../scripts/date-range';
+  import { buildSearchUrl } from '../scripts/search';
+  import type { Collection } from '../config/properties';
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-searchbar]')) {
+    const inEl = form.querySelector<HTMLInputElement>('input[name="in"]')!;
+    const outEl = form.querySelector<HTMLInputElement>('input[name="out"]')!;
+    const picker = form.querySelector<HTMLInputElement>('#sb-dates')!;
+    dateRange(picker, { onRange: (a, b) => { inEl.value = a; outEl.value = b; } });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dest = (form.elements.namedItem('dest') as HTMLSelectElement).value;
+      const guests = Number((form.elements.namedItem('guests') as HTMLSelectElement).value);
+      location.href = buildSearchUrl({
+        destination: (dest || 'any') as Collection | 'any',
+        checkIn: inEl.value || undefined, checkOut: outEl.value || undefined, guests,
+      });
+    });
+  }
+</script>

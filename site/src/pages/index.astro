@@ -1,6 +1,117 @@
 ---
 import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import SearchBar from '../components/SearchBar.astro';
+import HomesTriptych from '../components/HomesTriptych.astro';
+import StoryBlock from '../components/StoryBlock.astro';
+import Ornament from '../components/Ornament.astro';
+import Star from '../components/Star.astro';
+import { loadHomes } from '../lib/listings/load';
+import { site } from '../config/site';
+
+const homes = await loadHomes();
+const reasons = [
+  { title: 'Our best rate, always', body: 'No booking-platform service fees. The price you see is set by us, for you.' },
+  { title: 'Talk to your host', body: 'Questions before you book or during your stay go straight to our team — not a call center.' },
+  { title: 'Request first, pay after', body: 'Send a request, we confirm your dates personally, then you pay through a secure link.' },
+];
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: `https://${site.domain}`,
+  logo: `https://${site.domain}/brand/logo.png`, parentOrganization: { '@type': 'Organization', name: 'Premier 1 Realty' },
+};
 ---
-<Base title="Premier 1 Rentals" description="Book direct: luxury vacation homes in Big Bear Lake, Palm Springs and Laughlin.">
-  <section class="section container"><h1>Layout check</h1></section>
+<Base title="Premier 1 Rentals" description="Book direct and save: designer vacation homes in Big Bear Lake, Palm Springs and Laughlin, hosted by Premier 1 Rentals." jsonLd={jsonLd}>
+  <Hero homes={homes} />
+  <SearchBar />
+
+  <section class="section intro container" data-reveal>
+    <p class="eyebrow">The collection</p>
+    <h2>Three homes, each made for the landscape it stands in.</h2>
+    <Ornament />
+    <p>A pine-shaded lodge above Big Bear Lake. A pool-and-palm retreat in Palm Springs. A sun-soaked hideaway minutes from the Colorado River. Each one styled, stocked and cared for by the same small team.</p>
+  </section>
+
+  <section class="homes" aria-label="Our homes">
+    <HomesTriptych homes={homes} />
+  </section>
+
+  <section class="section landscapes container" aria-labelledby="landscapes-title">
+    <p class="eyebrow" id="landscapes-title">Choose your landscape</p>
+    <ul>
+      {homes.map((h) => (
+        <li><a href={`/stays?dest=${h.brand.collection}`} style={`--a1:${h.brand.accent1}`}>
+          <span class="word">{h.brand.collection}</span>
+          <span class="where">{h.brand.city}, {h.brand.region}</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section section--dark direct" aria-labelledby="direct-title">
+    <div class="container">
+      <p class="eyebrow">Why book direct</p>
+      <h2 id="direct-title">The same homes. A better way to stay.</h2>
+      <ul class="reasons">
+        {reasons.map((r) => (
+          <li data-reveal><Star size={14} /><h3>{r.title}</h3><p>{r.body}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <StoryBlock image="/brand/palm-diamond-hero.jpg" imageAlt="Pool and loungers at The Palm Diamond" eyebrow="Hosted by Premier 1" title="Thoughtful hosting, down to the last detail." tone="sand">
+    <p>Fresh linens and a spotless home. Clear arrival instructions before you leave the house. A real person a message away while you’re there. We host every stay the way we’d want to be hosted.</p>
+    <p>[PLACEHOLDER — a few lines from Netty about why she started Premier 1 Rentals.]</p>
+    <a class="btn btn-outline" href="/about">Meet your host</a>
+  </StoryBlock>
+
+  <section class="section owners" aria-labelledby="owners-title">
+    <div class="container owners-inner" data-reveal>
+      <div>
+        <p class="eyebrow">For property owners</p>
+        <h2 id="owners-title">Own a vacation home? <span class="script">Let us host it.</span></h2>
+      </div>
+      <div>
+        <p>We bring the same care to co-hosted homes: listing, pricing, guest communication, cleaning and upkeep — so your property earns more while you do less.</p>
+        <a class="btn btn-outline--light" href="/co-hosting">Explore co-hosting</a>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .intro { text-align: center; max-width: 900px; padding-top: calc(var(--section) + 1rem); }
+  .intro h2 { font-size: var(--step-4); }
+  .intro p:last-child { max-width: 40rem; margin-inline: auto; font-size: var(--step-1); line-height: 1.6; color: var(--ink-muted); }
+  .homes { padding-inline: 4px; }
+
+  .landscapes { text-align: center; }
+  .landscapes ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
+  .landscapes li + li { border-left: 1px solid var(--line); }
+  .landscapes a { display: grid; gap: .4rem; padding: 2.4rem 1rem; text-decoration: none; transition: background-color .5s var(--ease), color .5s var(--ease); }
+  .landscapes .word { font-family: var(--font-display); font-style: italic; font-size: var(--step-4); line-height: 1; }
+  .landscapes .where { font-size: var(--step--1); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-muted); }
+  .landscapes a:hover, .landscapes a:focus-visible { background: var(--a1); color: var(--ivory); }
+  .landscapes a:hover .where, .landscapes a:focus-visible .where { color: var(--gold); }
+
+  .direct h2 { max-width: 18ch; font-size: var(--step-4); }
+  .reasons { list-style: none; padding: 0; margin: 3.5rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; }
+  .reasons li { border-top: 1px solid var(--line-on-dark); padding-top: 1.6rem; }
+  .reasons :global(.star) { color: var(--gold); }
+  .reasons h3 { color: var(--ivory); margin: 1rem 0 .6rem; font-size: var(--step-2); }
+  .reasons p { color: rgba(247,241,227,.75); }
+
+  .owners { background: var(--forest); color: var(--ivory); }
+  .owners-inner { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: end; }
+  .owners h2 { color: var(--ivory); font-size: var(--step-4); margin: 0; }
+  .owners .script { display: block; font-size: 1.15em; margin-top: .2em; }
+  .owners .eyebrow { color: var(--gold); }
+  .owners p { color: rgba(247,241,227,.82); font-size: var(--step-1); line-height: 1.6; }
+
+  @media (max-width: 860px) {
+    .landscapes ul { grid-template-columns: 1fr; }
+    .landscapes li + li { border-left: 0; border-top: 1px solid var(--line); }
+    .reasons { grid-template-columns: 1fr; gap: 2rem; }
+    .owners-inner { grid-template-columns: 1fr; }
+  }
+</style>

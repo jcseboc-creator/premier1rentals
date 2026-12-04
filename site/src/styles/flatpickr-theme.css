@@ -1,0 +1,8 @@
+.flatpickr-calendar { font-family: var(--font-body); border-radius: var(--radius); box-shadow: 0 18px 50px rgba(0,0,0,.18); border: 1px solid var(--line); }
+.flatpickr-months .flatpickr-month, .flatpickr-current-month .flatpickr-monthDropdown-months, .flatpickr-current-month input.cur-year { font-family: var(--font-display); font-weight: 400; }
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange,
+.flatpickr-day.selected:hover, .flatpickr-day.startRange:hover, .flatpickr-day.endRange:hover { background: var(--black); border-color: var(--black); color: var(--ivory); }
+.flatpickr-day.inRange { background: var(--sand); border-color: var(--sand); box-shadow: -5px 0 0 var(--sand), 5px 0 0 var(--sand); }
+.flatpickr-day.flatpickr-disabled, .flatpickr-day.flatpickr-disabled:hover { color: rgba(37,37,37,.28); text-decoration: line-through; }
+.flatpickr-day.today { border-color: var(--gold); }
+.flatpickr-calendar.inline { box-shadow: none; border: 0; width: 100%; }
