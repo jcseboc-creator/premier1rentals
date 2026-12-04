@@ -17,8 +17,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!v.ok) return badRequest(v.errors);
   const r = v.value;
 
-  const human = await verifyTurnstile(r.turnstileToken, env.TURNSTILE_SECRET, request.headers.get('cf-connecting-ip') ?? undefined);
-  if (!human) return json({ code: 'BOT', message: 'Please complete the security check and try again.' }, 403);
+  const check = await verifyTurnstile(r.turnstileToken, env.TURNSTILE_SECRET, request.headers.get('cf-connecting-ip') ?? undefined);
+  // The check itself failed (network or our config): don't lose the lead — the browser emails it instead.
+  if (check === 'error') return guestyErrorResponse(new Error('Turnstile verification unavailable'));
+  if (check === 'bot') return json({ code: 'BOT', message: 'Please complete the security check and try again.' }, 403);
 
   try {
     const f = guestyFetch(env);

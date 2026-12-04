@@ -26,3 +26,27 @@ describe('dates', () => {
     ])).toEqual(['2026-12-21']);
   });
 });
+
+import { isDayDisabled } from '../../src/lib/booking/dates';
+
+describe('calendar day picking (booked nights)', () => {
+  const blocked = new Set(['2099-12-24', '2099-12-25', '2099-12-28']);
+  it('blocks booked nights as a check-in', () => {
+    expect(isDayDisabled('2099-12-24', blocked, null)).toBe(true);
+    expect(isDayDisabled('2099-12-23', blocked, null)).toBe(false);
+  });
+  it('allows check-out on the day the next stay starts', () => {
+    expect(isDayDisabled('2099-12-24', blocked, '2099-12-20')).toBe(false);
+  });
+  it('never lets a stay run through a booked night', () => {
+    expect(isDayDisabled('2099-12-25', blocked, '2099-12-20')).toBe(true);
+    expect(isDayDisabled('2099-12-27', blocked, '2099-12-20')).toBe(true);
+  });
+  it('keeps earlier days pickable so the guest can restart the range', () => {
+    expect(isDayDisabled('2099-12-18', blocked, '2099-12-20')).toBe(false);
+    expect(isDayDisabled('2099-12-24', blocked, '2099-12-26')).toBe(true);
+  });
+  it('allows any later check-out when no booked night follows the check-in', () => {
+    expect(isDayDisabled('2100-01-15', blocked, '2099-12-29')).toBe(false);
+  });
+});

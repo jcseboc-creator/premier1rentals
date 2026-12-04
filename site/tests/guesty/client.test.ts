@@ -49,6 +49,23 @@ describe('createQuote', () => {
     expect(callsTo(fetchFn, 'oauth2/token')).toHaveLength(1);
   });
 
+  it('on a 401, uses a token another visitor already renewed instead of renewing again', async () => {
+    const e = env();
+    let n = 0;
+    const fetchFn = vi.fn(async (url: string) => {
+      if (String(url).includes('oauth2')) return tokenRes();
+      if (n++ === 0) {
+        await e.GUESTY_KV.put('guesty:token', JSON.stringify({ token: 'renewed-elsewhere', expiresAt: Date.now() + 3_600_000 }));
+        return json({}, 401);
+      }
+      return json(quote);
+    });
+    await createQuote(e, input, fetchFn);
+    expect(callsTo(fetchFn, 'oauth2')).toHaveLength(0);
+    const last = fetchFn.mock.calls.at(-1) as unknown as [string, RequestInit];
+    expect((last[1].headers as Record<string, string>).authorization).toBe('Bearer renewed-elsewhere');
+  });
+
   it('throws AUTH on a second 401 instead of looping', async () => {
     const fetchFn = vi.fn()
       .mockResolvedValueOnce(json({}, 401))
@@ -70,6 +87,18 @@ describe('createQuote', () => {
     const body = { error: { code: 'LISTING_IS_NOT_AVAILABLE', message: 'Listing is not available for the requested dates', data: { requestId: 'x' } } };
     const err = await createQuote(env(), input, vi.fn(async () => json(body, 400))).catch((e) => e);
     expect(err.code).toBe('DATES_TAKEN');
+  });
+
+  it('does not treat any message that mentions "guest" as a guest-limit rejection', async () => {
+    const body = { error: { code: 'VALIDATION_ERROR', message: '"guest.phone" must be a valid phone number' } };
+    const err = await createQuote(env(), input, vi.fn(async () => json(body, 400))).catch((e) => e);
+    expect(err.code).toBe('BAD_REQUEST');
+  });
+
+  it('maps a guest-limit rejection to TOO_MANY_GUESTS', async () => {
+    const body = { error: { code: 'VALIDATION_ERROR', message: 'Guests count exceeds the maximum occupancy of 10' } };
+    const err = await createQuote(env(), input, vi.fn(async () => json(body, 400))).catch((e) => e);
+    expect(err.code).toBe('TOO_MANY_GUESTS');
   });
 
   it('maps 5xx and network failure to UNAVAILABLE', async () => {

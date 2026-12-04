@@ -2,7 +2,9 @@ import { GuestyError, type GuestyEnv } from './types';
 
 const TOKEN_URL = 'https://booking.guesty.com/oauth2/token';
 const KEY = 'guesty:token';
+const COOLDOWN_KEY = 'guesty:token-cooldown';
 const MARGIN_MS = 5 * 60 * 1000;
+const COOLDOWN_S = 120;
 
 // One in-flight request per isolate, so simultaneous visitors share a token fetch.
 // Guesty allows only ~3 token renewals per 24h.
@@ -11,17 +13,27 @@ export const _resetTokenMemo = () => { inflight = null; };
 
 export async function getToken(
   env: GuestyEnv,
-  opts: { forceRefresh?: boolean; fetchFn?: typeof fetch } = {},
+  /** rejected: the token Guesty just answered 401 to. Renew only if KV still holds that one. */
+  opts: { forceRefresh?: boolean; rejected?: string; fetchFn?: typeof fetch } = {},
 ): Promise<string> {
   if (!opts.forceRefresh) {
     const cached = await env.GUESTY_KV.get(KEY);
     if (cached) {
       const { token, expiresAt } = JSON.parse(cached) as { token: string; expiresAt: number };
-      if (expiresAt - Date.now() > MARGIN_MS) return token;
+      if (expiresAt - Date.now() > MARGIN_MS && token !== opts.rejected) return token;
     }
   }
+  // A recent renewal failed: don't spend another of the ~3 daily renewals on every visit.
+  if (await env.GUESTY_KV.get(COOLDOWN_KEY)) {
+    throw new GuestyError('RATE_LIMIT', 429, '', 'token renewal cooling down');
+  }
   if (!inflight) {
-    inflight = requestToken(env, opts.fetchFn ?? fetch).finally(() => { inflight = null; });
+    inflight = requestToken(env, opts.fetchFn ?? fetch)
+      .catch(async (err) => {
+        await env.GUESTY_KV.put(COOLDOWN_KEY, '1', { expirationTtl: COOLDOWN_S });
+        throw err;
+      })
+      .finally(() => { inflight = null; });
   }
   return inflight;
 }

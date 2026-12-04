@@ -40,7 +40,7 @@ export function initBookingPanel(root: HTMLElement) {
   // Blocked dates for the next 12 months
   const today = new Date();
   const start = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  ctl.loadAvailability(start, addDays(start, 365)).then((blocked) => { if (blocked.length) picker.set('disable', blocked); });
+  ctl.loadAvailability(start, addDays(start, 365)).then((blocked) => { if (blocked.length) picker.setBlocked(blocked); });
 
   guestsEl.addEventListener('change', () => { if (range) void quote(); });
 
@@ -51,8 +51,8 @@ export function initBookingPanel(root: HTMLElement) {
     const r = await ctl.requestQuote(range.checkIn, range.checkOut, Number(guestsEl.value));
     if (my !== seq) return; // a newer selection superseded this one
     if ('error' in r) {
-      quoteEl.innerHTML = `<p class="err">${esc(r.error)}</p>`;
-      form.hidden = true;
+      quoteEl.innerHTML = `<p class="${r.canRequest ? 'hint' : 'err'}">${esc(r.error)}</p>`;
+      form.hidden = !r.canRequest;
       return;
     }
     const s = r.summary;

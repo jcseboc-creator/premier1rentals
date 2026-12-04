@@ -57,4 +57,28 @@ describe('getToken', () => {
     expect(err).toBeInstanceOf(GuestyError);
     expect(err.code).toBe('RATE_LIMIT');
   });
+  it('after a 401, reuses a token another request already renewed', async () => {
+    const kv = memoryKV({ 'guesty:token': JSON.stringify({ token: 'renewed-elsewhere', expiresAt: Date.now() + 3_600_000 }) });
+    const fetchFn = vi.fn(async () => tokenResponse());
+    expect(await getToken(env(kv), { fetchFn, rejected: 'old' })).toBe('renewed-elsewhere');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('after a 401, renews when the stored token is the one that was rejected', async () => {
+    const kv = memoryKV({ 'guesty:token': JSON.stringify({ token: 'old', expiresAt: Date.now() + 3_600_000 }) });
+    const fetchFn = vi.fn(async () => tokenResponse());
+    expect(await getToken(env(kv), { fetchFn, rejected: 'old' })).toBe('fresh-token');
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('after a failed renewal, waits out a cool-down instead of asking Guesty again on every visit', async () => {
+    const kv = memoryKV();
+    const fetchFn = vi.fn(async () => new Response('{}', { status: 429 }));
+    await expect(getToken(env(kv), { fetchFn })).rejects.toMatchObject({ code: 'RATE_LIMIT' });
+    _resetTokenMemo();
+    await expect(getToken(env(kv), { fetchFn })).rejects.toMatchObject({ code: 'RATE_LIMIT' });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const cool = kv.puts.find((p) => p.key === 'guesty:token-cooldown');
+    expect((cool?.opts as { expirationTtl: number }).expirationTtl).toBeGreaterThanOrEqual(60);
+  });
 });

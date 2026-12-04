@@ -49,6 +49,8 @@ Everything here is free. Do the steps in order. Claude can help in the browser, 
 - In the Pages project, go to **Custom domains** and add both `premier1rentals.com` and `www.premier1rentals.com`.
 - If the final domain changes, update `domain` in `site/src/config/site.ts`, `site` in `site/astro.config.mjs` and `public/robots.txt`.
 
+> **Safety check:** a build of the `main` branch on Cloudflare **fails on purpose** while any placeholder (Web3Forms key, Turnstile test key, `TODO_` listing IDs) is still in the config, and the build log lists what's missing. For a deliberate demo deploy before launch, set the variable `SKIP_LAUNCH_CHECK` = `1`, and remove it before go-live.
+
 ## 5. Go-live test (do this before announcing the site)
 
 - [ ] Open the site. All three homes show **real Guesty photos and descriptions**, not "[PLACEHOLDER]" text. The first deploy uses fallback content, so trigger the deploy hook once after the first deploy.

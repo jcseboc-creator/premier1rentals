@@ -27,7 +27,7 @@ function mapError(status: number, message: string): GuestyErrorCode {
   if (status === 0 || status >= 500) return 'UNAVAILABLE';
   if (/min(imum)?[\s_-]*(of\s*)?nights?|minNights/i.test(message)) return 'MIN_NIGHTS';
   if (/not available|unavailable|availability|already (booked|reserved)/i.test(message)) return 'DATES_TAKEN';
-  if (/guest|occupan|accommodat/i.test(message)) return 'TOO_MANY_GUESTS';
+  if (/occupan|accommodat|too many guests|(guests?|guestsCount).{0,40}(exceed|max)|max(imum)?.{0,20}guests/i.test(message)) return 'TOO_MANY_GUESTS';
   if (status >= 400 && status < 500) return 'BAD_REQUEST';
   return 'UNKNOWN';
 }
@@ -55,8 +55,9 @@ async function call<T>(env: GuestyEnv, path: string, init: RequestInit, fetchFn:
     }
   };
 
-  let res = await attempt(await getToken(env, { fetchFn }));
-  if (res.status === 401) res = await attempt(await getToken(env, { fetchFn, forceRefresh: true }));
+  const token = await getToken(env, { fetchFn });
+  let res = await attempt(token);
+  if (res.status === 401) res = await attempt(await getToken(env, { fetchFn, rejected: token }));
 
   if (!res.ok) {
     let message = '';

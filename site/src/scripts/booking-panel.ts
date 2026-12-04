@@ -21,6 +21,7 @@ interface Deps {
   accessKey?: string;
 }
 
+const LIVE_PRICING_DOWN = 'We couldn’t load live prices just now. You can still send your request below, and we’ll confirm availability and the total personally.';
 const readJson = async (res: Response) => { try { return await res.json(); } catch { return {}; } };
 
 export function createBookingController(d: Deps) {
@@ -84,7 +85,8 @@ export function createBookingController(d: Deps) {
       } catch { return []; }
     },
 
-    async requestQuote(checkIn: string, checkOut: string, guests: number): Promise<{ quote: Quote; summary: PriceSummary } | { error: string }> {
+    /** canRequest: live pricing is down, but the guest can still send a request (it falls back to email). */
+    async requestQuote(checkIn: string, checkOut: string, guests: number): Promise<{ quote: Quote; summary: PriceSummary } | { error: string; canRequest?: true }> {
       try {
         const res = await d.fetchFn('/api/quote', {
           method: 'POST',
@@ -93,10 +95,11 @@ export function createBookingController(d: Deps) {
         });
         const body = await readJson(res);
         if (res.ok) return body;
+        if (res.status >= 500 || body.fallback) return { error: LIVE_PRICING_DOWN, canRequest: true };
         if (body.errors) return { error: Object.values(body.errors as Record<string, string>)[0] };
         return { error: body.message ?? 'We couldn’t price those dates. Please try again.' };
       } catch {
-        return { error: 'We couldn’t reach our live calendar. You can still send a request below.' };
+        return { error: LIVE_PRICING_DOWN, canRequest: true };
       }
     },
 

@@ -26,3 +26,16 @@ export function todayIn(timezone: string, now: Date = new Date()): string {
 }
 
 export const blockedDates = (days: CalendarDay[]) => days.filter((d) => !d.available).map((d) => d.date);
+
+/**
+ * Whether a calendar day can't be clicked. `blocked` holds booked nights.
+ * With a check-in picked, the first booked night after it is a valid check-out
+ * (that night isn't used), and every day beyond it is off-limits so a stay
+ * never runs through someone else's booking.
+ */
+export function isDayDisabled(day: string, blocked: Set<string>, pendingCheckIn: string | null): boolean {
+  if (!pendingCheckIn || day <= pendingCheckIn) return blocked.has(day);
+  let firstBooked: string | null = null;
+  for (const b of blocked) if (b > pendingCheckIn && (!firstBooked || b < firstBooked)) firstBooked = b;
+  return firstBooked !== null && day > firstBooked;
+}

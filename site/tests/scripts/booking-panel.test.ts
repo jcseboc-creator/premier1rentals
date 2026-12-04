@@ -93,4 +93,15 @@ describe('booking controller', () => {
     const down = make(vi.fn(async () => res({}, 503)));
     expect(await down.ctl.loadAvailability('2099-12-01', '2100-12-01')).toEqual([]);
   });
+  it('lets the guest still send a request when live pricing is down', async () => {
+    const down = make(vi.fn(async () => res({ code: 'UNAVAILABLE', message: 'x', fallback: true }, 503)));
+    expect(await down.ctl.requestQuote('2099-12-20', '2099-12-23', 2)).toMatchObject({ canRequest: true });
+    const offline = make(vi.fn(async () => { throw new TypeError('network'); }));
+    expect(await offline.ctl.requestQuote('2099-12-20', '2099-12-23', 2)).toMatchObject({ canRequest: true });
+  });
+
+  it('does not offer a request when the stay itself is refused', async () => {
+    const { ctl } = make(vi.fn(async () => res({ code: 'MIN_NIGHTS', message: 'm' }, 422)));
+    expect(await ctl.requestQuote('2099-12-20', '2099-12-21', 2)).not.toHaveProperty('canRequest');
+  });
 });

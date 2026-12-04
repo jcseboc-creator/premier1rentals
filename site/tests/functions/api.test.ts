@@ -102,6 +102,29 @@ describe('POST /api/request', () => {
     expect(res.status).toBe(503);
     expect(await res.json()).toMatchObject({ code: 'UNAVAILABLE', fallback: true });
   });
+  it('falls back to email when Guesty rejects the request for an unrecognised reason', async () => {
+    route({
+      turnstile: () => json({ success: true }),
+      '/inquiry': () => json({ error: { code: 'VALIDATION_ERROR', message: '"policy" is not allowed' } }, 400),
+      '/reservations/quotes': () => json(quote),
+    });
+    const res = await requestFn(ctx(post('/api/request', validBody)));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ fallback: true });
+  });
+  it('falls back to email (without calling Guesty) when the bot check itself is down', async () => {
+    route({ turnstile: () => { throw new TypeError('network'); } });
+    const res = await requestFn(ctx(post('/api/request', validBody)));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ fallback: true });
+    expect(guestyCalls()).toHaveLength(0);
+  });
+  it('falls back to email when the bot-check secret is misconfigured', async () => {
+    route({ turnstile: () => json({ success: false, 'error-codes': ['invalid-input-secret'] }) });
+    const res = await requestFn(ctx(post('/api/request', validBody)));
+    expect(res.status).toBe(503);
+    expect(guestyCalls()).toHaveLength(0);
+  });
   it('returns 422 DATES_TAKEN when the dates were just booked', async () => {
     route({ turnstile: () => json({ success: true }), '/reservations/quotes': () => json({ error: { message: 'Listing is not available' } }, 400) });
     const res = await requestFn(ctx(post('/api/request', validBody)));
