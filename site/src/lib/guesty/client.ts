@@ -1,0 +1,199 @@
+import { getToken } from './token';
+import {
+  GuestyError,
+  type CalendarDay,
+  type GuestDetails,
+  type GuestyEnv,
+  type GuestyErrorCode,
+  type InquiryResult,
+  type Listing,
+  type Quote,
+} from './types';
+import { guestMessageFor } from '../booking/messages';
+
+// All Booking Engine API paths and payload shapes live in this file only.
+// Reference: https://booking-api-docs.guesty.com (checked 2026-12-05).
+const BASE = 'https://booking.guesty.com/api';
+const LISTING_FIELDS = [
+  '_id', 'title', 'accommodates', 'bedrooms', 'bathrooms', 'amenities', 'pictures', 'picture',
+  'publicDescription', 'timezone', 'prices', 'terms', 'defaultCheckInTime', 'defaultCheckOutTime',
+].join(' ');
+
+type FetchFn = typeof fetch;
+
+function mapError(status: number, message: string): GuestyErrorCode {
+  if (status === 401 || status === 403) return 'AUTH';
+  if (status === 429) return 'RATE_LIMIT';
+  if (status === 0 || status >= 500) return 'UNAVAILABLE';
+  if (/min(imum)?[\s_-]*(of\s*)?nights?|minNights/i.test(message)) return 'MIN_NIGHTS';
+  if (/not available|unavailable|availability|already (booked|reserved)/i.test(message)) return 'DATES_TAKEN';
+  if (/guest|occupan|accommodat/i.test(message)) return 'TOO_MANY_GUESTS';
+  if (status >= 400 && status < 500) return 'BAD_REQUEST';
+  return 'UNKNOWN';
+}
+
+function toError(status: number, message: string): GuestyError {
+  const code = mapError(status, message);
+  const minMatch = message.match(/(\d+)/);
+  const detail = code === 'MIN_NIGHTS' && minMatch ? { minNights: Number(minMatch[1]) } : {};
+  return new GuestyError(code, status, guestMessageFor(code, detail), message || `HTTP ${status}`);
+}
+
+async function call<T>(env: GuestyEnv, path: string, init: RequestInit, fetchFn: FetchFn): Promise<T> {
+  const attempt = async (token: string) => {
+    try {
+      return await fetchFn(`${BASE}${path}`, {
+        ...init,
+        headers: {
+          accept: 'application/json',
+          ...(init.body ? { 'content-type': 'application/json' } : {}),
+          authorization: `Bearer ${token}`,
+        },
+      });
+    } catch {
+      throw toError(0, 'network error');
+    }
+  };
+
+  let res = await attempt(await getToken(env, { fetchFn }));
+  if (res.status === 401) res = await attempt(await getToken(env, { fetchFn, forceRefresh: true }));
+
+  if (!res.ok) {
+    let message = '';
+    try {
+      const body = (await res.json()) as { error?: { message?: string; code?: string }; message?: string };
+      message = [body.error?.code, body.error?.message ?? body.message].filter(Boolean).join(': ');
+    } catch { /* non-JSON error body */ }
+    throw toError(res.status, message);
+  }
+  return (await res.json()) as T;
+}
+
+/* ---------- Listings ---------- */
+
+interface RawListing {
+  _id: string;
+  title?: string;
+  accommodates?: number;
+  bedrooms?: number;
+  bathrooms?: number | Record<string, number>;
+  amenities?: string[];
+  timezone?: string;
+  pictures?: { original?: string; large?: string; regular?: string; caption?: string }[];
+  publicDescription?: { summary?: string; space?: string; neighborhood?: string; houseRules?: string };
+  prices?: { basePrice?: number; currency?: string };
+  terms?: { cancellation?: string };
+  defaultCheckInTime?: string;
+  defaultCheckOutTime?: string;
+}
+
+function toListing(r: RawListing): Listing {
+  const baths = typeof r.bathrooms === 'number'
+    ? r.bathrooms
+    : Object.values(r.bathrooms ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
+  const d = r.publicDescription ?? {};
+  return {
+    id: r._id,
+    title: r.title ?? '',
+    description: [d.summary, d.space, d.neighborhood].filter(Boolean).join('\n\n'),
+    bedrooms: r.bedrooms ?? 0,
+    bathrooms: baths,
+    accommodates: r.accommodates ?? 0,
+    amenities: r.amenities ?? [],
+    photos: (r.pictures ?? [])
+      .map((p) => ({ url: p.large ?? p.original ?? p.regular ?? '', caption: p.caption || undefined }))
+      .filter((p) => p.url),
+    houseRules: d.houseRules || undefined,
+    cancellationPolicy: r.terms?.cancellation || undefined,
+    checkInTime: r.defaultCheckInTime || undefined,
+    checkOutTime: r.defaultCheckOutTime || undefined,
+    timezone: r.timezone ?? 'America/Los_Angeles',
+    basePrice: r.prices?.basePrice,
+    currency: r.prices?.currency,
+  };
+}
+
+export async function listListings(env: GuestyEnv, fetchFn: FetchFn = fetch): Promise<Listing[]> {
+  const q = new URLSearchParams({ limit: '100', fields: LISTING_FIELDS });
+  const data = await call<{ results: RawListing[] }>(env, `/listings?${q}`, { method: 'GET' }, fetchFn);
+  return data.results.map(toListing);
+}
+
+/* ---------- Calendar ---------- */
+
+export async function getCalendar(
+  env: GuestyEnv, listingId: string, from: string, to: string, fetchFn: FetchFn = fetch,
+): Promise<CalendarDay[]> {
+  const path = `/listings/${encodeURIComponent(listingId)}/calendar?from=${from}&to=${to}`;
+  const days = await call<{ date: string; status: string; minNights?: number }[]>(env, path, { method: 'GET' }, fetchFn);
+  return days.map((d) => ({ date: d.date, available: d.status === 'available', minNights: d.minNights ?? 1 }));
+}
+
+/* ---------- Quotes + inquiries ---------- */
+
+interface RawQuote {
+  _id: string;
+  rates: {
+    ratePlans: {
+      ratePlan: {
+        _id: string;
+        days?: { date: string; price: number }[];
+        money: {
+          currency: string;
+          hostPayout?: number;
+          invoiceItems?: { title: string; amount: number }[];
+        };
+      };
+    }[];
+  };
+}
+
+export async function createQuote(
+  env: GuestyEnv,
+  input: { listingId: string; checkIn: string; checkOut: string; guests: number },
+  fetchFn: FetchFn = fetch,
+): Promise<Quote> {
+  const raw = await call<RawQuote>(env, '/reservations/quotes', {
+    method: 'POST',
+    body: JSON.stringify({
+      listingId: input.listingId,
+      checkInDateLocalized: input.checkIn,
+      checkOutDateLocalized: input.checkOut,
+      guestsCount: input.guests,
+    }),
+  }, fetchFn);
+
+  const plan = raw.rates?.ratePlans?.[0]?.ratePlan;
+  if (!plan) throw toError(400, 'not available: no rate plan returned');
+  const lines = (plan.money.invoiceItems ?? []).map((i) => ({ label: i.title, amount: i.amount }));
+  const total = lines.length ? lines.reduce((a, l) => a + l.amount, 0) : plan.money.hostPayout ?? 0;
+  return {
+    id: raw._id,
+    ratePlanId: plan._id,
+    checkIn: input.checkIn,
+    checkOut: input.checkOut,
+    nights: plan.days?.length ?? 0,
+    guests: input.guests,
+    currency: plan.money.currency,
+    lines,
+    total: Math.round(total * 100) / 100,
+  };
+}
+
+export async function createInquiry(
+  env: GuestyEnv, quote: Quote, guest: GuestDetails, fetchFn: FetchFn = fetch,
+): Promise<InquiryResult> {
+  const now = new Date().toISOString();
+  const res = await call<{ _id: string; status: string }>(env, `/reservations/quotes/${encodeURIComponent(quote.id)}/inquiry`, {
+    method: 'POST',
+    body: JSON.stringify({
+      ratePlanId: quote.ratePlanId,
+      guest,
+      policy: {
+        termsAndConditions: { isAccepted: true, dateOfAcceptance: now },
+        privacy: { isAccepted: true, dateOfAcceptance: now, version: 1 },
+      },
+    }),
+  }, fetchFn);
+  return { reservationId: res._id, status: res.status };
+}
