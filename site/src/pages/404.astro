@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page doesn't exist." noindex>
+  <section class="section container nf">
+    <p class="eyebrow">404</p>
+    <h1>This page has checked out.</h1>
+    <p>The link may be old or mistyped. Here’s where to go next:</p>
+    <div class="actions"><a class="btn btn-gold" href="/stays">See our homes</a><a class="btn btn-outline" href="/">Back to home</a></div>
+  </section>
+</Base>
+<style>
+  .nf { text-align: center; max-width: 720px; min-height: 55vh; display: grid; align-content: center; }
+  .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+</style>

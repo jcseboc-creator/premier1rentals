@@ -1,0 +1,65 @@
+---
+import { site } from '../config/site';
+---
+<form class="cohost" data-cohost data-key={site.web3formsKey} novalidate>
+  <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" autocomplete="name" required /><p class="field-error" id="err-name" data-err="name"></p></div>
+  <div class="two">
+    <div class="field"><label for="co-email">Email</label><input id="co-email" name="email" type="email" autocomplete="email" required /><p class="field-error" id="err-email" data-err="email"></p></div>
+    <div class="field"><label for="co-phone">Phone</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" required /><p class="field-error" id="err-phone" data-err="phone"></p></div>
+  </div>
+  <div class="field"><label for="co-address">Property address</label><input id="co-address" name="address" autocomplete="street-address" required /><p class="field-error" id="err-address" data-err="address"></p></div>
+  <div class="field"><label for="co-notes">Anything we should know? <span class="opt">(optional)</span></label><textarea id="co-notes" name="notes" rows="3" placeholder="Bedrooms, whether it's listed today, your goals…"></textarea></div>
+  <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <button class="btn btn-gold" type="submit">Request a quote</button>
+  <div class="status" role="status" hidden></div>
+</form>
+
+<style>
+  .cohost { display: grid; gap: 1rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .opt { text-transform: none; letter-spacing: 0; color: var(--ink-muted); }
+  .btn { justify-self: start; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } .btn { justify-self: stretch; } }
+</style>
+
+<script>
+  import { validateCohost } from '../scripts/cohost-form';
+  import { sendWeb3Forms } from '../scripts/forms';
+  import { site } from '../config/site';
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-cohost]')) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (!form.querySelector<HTMLInputElement>('[name="botcheck"]')!.checked) data.botcheck = '';
+      const r = validateCohost(data);
+      const errors = r.ok ? {} : r.errors;
+      form.querySelectorAll<HTMLElement>('[data-err]').forEach((p) => {
+        const msg = errors[p.dataset.err!] ?? '';
+        p.textContent = msg;
+        const input = form.querySelector(`[name="${p.dataset.err}"]`);
+        input?.setAttribute('aria-invalid', String(!!msg));
+        if (msg) input?.setAttribute('aria-describedby', p.id); else input?.removeAttribute('aria-describedby');
+      });
+      if (!r.ok) {
+        if (errors.bot) return;
+        form.querySelector<HTMLElement>(`[name="${Object.keys(errors)[0]}"]`)?.focus();
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Sending…';
+      const ok = await sendWeb3Forms(
+        { Name: r.value.name, Email: r.value.email, Phone: r.value.phone, 'Property address': r.value.address, Notes: r.value.notes ?? '—', botcheck: '' },
+        { accessKey: form.dataset.key!, subject: `New co-hosting inquiry — ${r.value.name}` },
+      );
+      btn.disabled = false; btn.textContent = 'Request a quote';
+      status.hidden = false;
+      status.className = `status form-status${ok ? '' : ' form-status--error'}`;
+      status.textContent = ok
+        ? 'Thank you — we’ll be in touch within one business day.'
+        : `We couldn’t send your details just now. Please email us at ${site.publicEmail}.`;
+      if (ok) { form.reset(); form.querySelectorAll('.field, .two, button').forEach((el) => ((el as HTMLElement).hidden = true)); }
+    });
+  }
+</script>
