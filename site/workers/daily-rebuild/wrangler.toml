@@ -1,0 +1,8 @@
+name = "premier1rentals-daily-rebuild"
+main = "index.ts"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["0 11 * * *"] # 3am Pacific (11:00 UTC)
+
+# Secret: wrangler secret put DEPLOY_HOOK_URL
