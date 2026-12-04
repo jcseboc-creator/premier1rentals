@@ -21,7 +21,7 @@ export interface PropertyBrand {
 export const properties: PropertyBrand[] = [
   {
     slug: 'summit-social-lodge',
-    guestyListingId: 'TODO_GUESTY_ID_SUMMIT',
+    guestyListingId: '6af7e5d2560f3e0014add79c',
     name: 'The Summit Social Lodge',
     city: 'Big Bear Lake',
     region: 'California',
@@ -35,7 +35,7 @@ export const properties: PropertyBrand[] = [
   },
   {
     slug: 'palm-diamond',
-    guestyListingId: 'TODO_GUESTY_ID_PALM',
+    guestyListingId: '69988f3999b9dd0014e0b969',
     name: 'The Palm Diamond',
     city: 'Palm Springs',
     region: 'California',
@@ -49,7 +49,7 @@ export const properties: PropertyBrand[] = [
   },
   {
     slug: 'rivers-ace',
-    guestyListingId: 'TODO_GUESTY_ID_RIVERS',
+    guestyListingId: '69988f395d3b950014280b21',
     name: "The River's Ace",
     city: 'Laughlin',
     region: 'Nevada',

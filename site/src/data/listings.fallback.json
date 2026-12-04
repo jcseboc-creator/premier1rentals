@@ -1,11 +1,11 @@
 [
   {
-    "id": "TODO_GUESTY_ID_SUMMIT",
+    "id": "6af7e5d2560f3e0014add79c",
     "title": "The Summit Social Lodge",
     "description": "[PLACEHOLDER] The full description, photos and amenities load from Guesty once the Booking Engine API is connected.",
     "bedrooms": 5,
     "bathrooms": 3,
-    "accommodates": 12,
+    "accommodates": 16,
     "amenities": [
       "Wireless Internet",
       "Air conditioning",
@@ -29,12 +29,12 @@
     "currency": "USD"
   },
   {
-    "id": "TODO_GUESTY_ID_PALM",
+    "id": "69988f3999b9dd0014e0b969",
     "title": "The Palm Diamond",
     "description": "[PLACEHOLDER] The full description, photos and amenities load from Guesty once the Booking Engine API is connected.",
     "bedrooms": 4,
     "bathrooms": 3,
-    "accommodates": 10,
+    "accommodates": 16,
     "amenities": [
       "Wireless Internet",
       "Air conditioning",
@@ -58,12 +58,12 @@
     "currency": "USD"
   },
   {
-    "id": "TODO_GUESTY_ID_RIVERS",
+    "id": "69988f395d3b950014280b21",
     "title": "The River’s Ace",
     "description": "[PLACEHOLDER] The full description, photos and amenities load from Guesty once the Booking Engine API is connected.",
     "bedrooms": 3,
     "bathrooms": 2,
-    "accommodates": 8,
+    "accommodates": 16,
     "amenities": [
       "Wireless Internet",
       "Air conditioning",

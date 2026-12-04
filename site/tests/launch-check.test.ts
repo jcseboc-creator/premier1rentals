@@ -10,7 +10,11 @@ const ready = {
 
 describe('launch placeholder guard', () => {
   it('lists every placeholder still in the config', () => {
-    const problems = launchProblems(site, properties);
+    const placeholders = {
+      site: { ...site, web3formsKey: 'REPLACE_WITH_WEB3FORMS_KEY', turnstileSiteKey: '1x00000000000000000000AA' },
+      properties: properties.map((p) => ({ ...p, guestyListingId: `TODO_GUESTY_ID_${p.slug}` })),
+    };
+    const problems = launchProblems(placeholders.site, placeholders.properties);
     expect(problems.join('\n')).toMatch(/web3formsKey/);
     expect(problems.join('\n')).toMatch(/turnstileSiteKey/);
     expect(problems.filter((p) => p.includes('guestyListingId'))).toHaveLength(3);
