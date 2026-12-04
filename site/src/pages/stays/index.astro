@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import { loadHomes } from '../../lib/listings/load';
+const homes = await loadHomes();
+---
+<Base title="Our homes" description="Browse and book Premier 1 Rentals homes direct: The Summit Social Lodge in Big Bear Lake, The Palm Diamond in Palm Springs and The River's Ace in Laughlin.">
+  <section class="band">
+    <div class="container">
+      <p class="eyebrow">Book direct</p>
+      <h1>Our homes</h1>
+      <p class="sub" data-summary>Three homes across mountain, desert and river. Add your dates to see live prices.</p>
+    </div>
+  </section>
+  <SearchBar />
+  <section class="section container">
+    <div class="grid" data-results>
+      {homes.map((h) => <PropertyCard home={h} />)}
+    </div>
+    <div class="empty" data-empty hidden>
+      <h2>No homes match that search.</h2>
+      <p>Try fewer guests or a different destination.</p>
+      <a class="btn btn-outline" href="/stays">Show all homes</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .band { background: var(--black); color: var(--ivory); padding: clamp(4rem, 8vw, 7rem) 0 calc(48px + 3rem); }
+  .band h1 { color: var(--ivory); font-size: var(--step-5); margin: .3rem 0 .8rem; }
+  .band .eyebrow { color: var(--gold); }
+  .sub { color: rgba(247,241,227,.78); font-size: var(--step-1); max-width: 40rem; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 3vw, 3rem); }
+  .empty { text-align: center; padding: 3rem 0; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { parseSearchParams, filterHomes } from '../../scripts/search';
+  import { createBookingController } from '../../scripts/booking-panel';
+  import { sendWeb3Forms } from '../../scripts/forms';
+  import type { Collection } from '../../config/properties';
+
+  const q = parseSearchParams(new URLSearchParams(location.search));
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+  const homes = cards.map((el) => ({ el, accommodates: Number(el.dataset.accommodates), brand: { collection: el.dataset.collection as Collection } }));
+  const visible = new Set(filterHomes(homes, q).map((h) => h.el));
+  cards.forEach((el) => { el.hidden = !visible.has(el); });
+  document.querySelector<HTMLElement>('[data-empty]')!.hidden = visible.size > 0;
+
+  // Pre-fill the search bar
+  const form = document.querySelector<HTMLFormElement>('[data-searchbar]');
+  if (form) {
+    (form.elements.namedItem('dest') as HTMLSelectElement).value = q.dest === 'any' ? '' : q.dest;
+    if (q.guests) (form.elements.namedItem('guests') as HTMLSelectElement).value = String(Math.min(q.guests, 16));
+    if (q.checkIn && q.checkOut) {
+      (form.elements.namedItem('in') as HTMLInputElement).value = q.checkIn;
+      (form.elements.namedItem('out') as HTMLInputElement).value = q.checkOut;
+      const fp = (form.querySelector('#sb-dates') as HTMLInputElement & { _flatpickr?: { setDate: (d: string[]) => void } })._flatpickr;
+      fp?.setDate([q.checkIn, q.checkOut]);
+    }
+  }
+
+  // Carry the search into each home's page so its booking panel is pre-filled
+  const carry = new URLSearchParams();
+  if (q.checkIn && q.checkOut) { carry.set('in', q.checkIn); carry.set('out', q.checkOut); }
+  if (q.guests) carry.set('guests', String(q.guests));
+  if ([...carry].length) cards.forEach((el) => el.querySelectorAll<HTMLAnchorElement>('[data-link]').forEach((a) => { a.href = `${a.pathname}?${carry}`; }));
+
+  // Live totals for the chosen dates
+  if (q.checkIn && q.checkOut) {
+    document.querySelector('[data-summary]')!.textContent = 'Live prices for your dates. Totals include cleaning fees and taxes.';
+    for (const el of cards.filter((c) => visible.has(c))) {
+      const price = el.querySelector<HTMLElement>('[data-price]')!;
+      price.textContent = 'Checking your dates…';
+      const ctl = createBookingController({
+        fetchFn: (i, init) => fetch(i, init), sendEmail: sendWeb3Forms,
+        listingId: el.dataset.listing!, propertyName: '', maxGuests: Number(el.dataset.accommodates), publicEmail: '',
+      });
+      ctl.requestQuote(q.checkIn, q.checkOut, q.guests ?? 2).then((r) => {
+        const status = document.createElement('p');
+        status.className = 'status';
+        if ('error' in r) {
+          el.dataset.state = 'unavailable';
+          price.textContent = '';
+          status.textContent = 'Not available for these dates';
+        } else {
+          el.dataset.state = 'available';
+          price.textContent = `${r.summary.total} total · ${r.summary.perNightLabel}`;
+          status.innerHTML = '<a class="btn btn-gold" href="">Request to book</a>';
+          status.querySelector('a')!.href = el.querySelector<HTMLAnchorElement>('h3 a')!.href;
+        }
+        el.querySelector('.body')!.append(status);
+      });
+    }
+  }
+</script>
