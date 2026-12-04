@@ -1,0 +1,78 @@
+---
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/stays', label: 'Our Homes' },
+  { href: '/co-hosting', label: 'Co-Hosting' },
+  { href: '/about', label: 'About' },
+];
+const current = (href: string) => (path === href || path.startsWith(`${href}/`) ? 'page' : undefined);
+---
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Premier 1 Rentals — home">
+      <img src="/brand/header-logo.png" alt="Premier 1 Rentals" width="1130" height="210" />
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn btn-gold cta" href="/stays">Book your stay</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="visually-hidden">Menu</span>
+      <span class="bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+  <div id="mobile-menu" class="mobile" hidden>
+    <ul>
+      {nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+    </ul>
+    <a class="btn btn-gold" href="/stays">Book your stay</a>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: var(--black); color: var(--ivory); }
+  .bar { height: var(--header-h); max-width: 1440px; margin: 0 auto; padding-inline: var(--gutter); display: flex; align-items: center; gap: 2rem; }
+  .brand { display: block; flex: none; }
+  .brand img { height: 40px; width: auto; }
+  .nav { margin-left: auto; }
+  .nav ul { display: flex; gap: 2.2rem; list-style: none; margin: 0; padding: 0; }
+  .nav a, .mobile a:not(.btn) {
+    text-decoration: none; font-size: var(--step--1); letter-spacing: .2em; text-transform: uppercase; font-weight: 500;
+    color: rgba(247,241,227,.82); padding-block: .4rem; border-bottom: 1px solid transparent; transition: color .3s, border-color .3s;
+  }
+  .nav a:hover, .nav a[aria-current] { color: var(--ivory); border-bottom-color: var(--gold); }
+  .cta { min-height: 42px; padding: .6em 1.4em; }
+  .menu-btn { display: none; margin-left: auto; width: 44px; height: 44px; background: none; border: 0; cursor: pointer; }
+  .bars { display: grid; gap: 7px; justify-items: end; }
+  .bars i { display: block; height: 1px; width: 26px; background: var(--ivory); transition: transform .35s var(--ease); }
+  .bars i:last-child { width: 18px; }
+  .menu-btn[aria-expanded="true"] .bars i:first-child { transform: translateY(4px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] .bars i:last-child { width: 26px; transform: translateY(-4px) rotate(-45deg); }
+  .mobile { background: var(--black); border-top: 1px solid var(--line-on-dark); padding: 1.5rem var(--gutter) 2.5rem; min-height: calc(100dvh - var(--header-h)); }
+  .mobile ul { list-style: none; margin: 0 0 2rem; padding: 0; }
+  .mobile li { border-bottom: 1px solid var(--line-on-dark); }
+  .mobile li a { display: block; padding: 1.1rem 0; font-size: var(--step-0); }
+  .mobile .btn { width: 100%; }
+  @media (max-width: 900px) {
+    .nav, .cta { display: none; }
+    .menu-btn { display: block; }
+    .brand img { height: 30px; }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+    matchMedia('(min-width: 901px)').addEventListener('change', (m) => m.matches && set(false));
+  }
+</script>

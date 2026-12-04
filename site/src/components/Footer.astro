@@ -1,0 +1,68 @@
+---
+import { site } from '../config/site';
+import NewsletterForm from './NewsletterForm.astro';
+import Star from './Star.astro';
+import { properties } from '../config/properties';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container top">
+    <div class="brandcol">
+      <img class="mono" src="/brand/monogram.png" alt="" width="96" height="96" loading="lazy" />
+      <p class="tag"><span class="script">Book direct.</span><br />Stay somewhere worth remembering.</p>
+    </div>
+    <nav aria-label="Our homes">
+      <h2 class="eyebrow">Our homes</h2>
+      <ul>{properties.map((p) => <li><a href={`/stays/${p.slug}`}>{p.name}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="Company">
+      <h2 class="eyebrow">Company</h2>
+      <ul>
+        <li><a href="/co-hosting">Co-hosting for owners</a></li>
+        <li><a href="/about">About &amp; contact</a></li>
+        <li><a href="/policies">Booking terms &amp; privacy</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2 class="eyebrow">Get in touch</h2>
+      <ul>
+        <li><a href={`mailto:${site.publicEmail}`}>{site.publicEmail}</a></li>
+        {site.phone && <li><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></li>}
+      </ul>
+      {(site.instagram || site.tiktok) && (
+        <ul class="social">
+          {site.instagram && <li><a href={site.instagram} rel="noopener" target="_blank">Instagram</a></li>}
+          {site.tiktok && <li><a href={site.tiktok} rel="noopener" target="_blank">TikTok</a></li>}
+        </ul>
+      )}
+      <NewsletterForm />
+    </div>
+  </div>
+  <div class="container bottom">
+    <div class="realty">
+      <img src="/brand/realty-logo.jpg" alt="Premier 1 Realty" width="120" height="80" loading="lazy" />
+      <span>A Premier 1 Realty Company</span>
+    </div>
+    <p class="copy"><Star size={9} /> © {year} Premier 1 Rentals</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--black); color: var(--ivory); padding-top: clamp(3.5rem, 6vw, 6rem); }
+  .top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 3rem; padding-bottom: 3.5rem; }
+  .mono { width: 88px; height: 88px; }
+  .tag { margin-top: 1.2rem; color: rgba(247,241,227,.75); font-family: var(--font-display); font-size: var(--step-1); line-height: 1.35; }
+  .tag .script { font-size: 1.6em; }
+  .eyebrow { color: var(--gold); margin: 0 0 1.1rem; font-family: var(--font-body); font-size: var(--step--1); line-height: 1.4; }
+  ul { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .6rem; }
+  a { color: rgba(247,241,227,.82); text-decoration: none; font-size: var(--step--1); letter-spacing: .03em; }
+  a:hover { color: var(--gold); }
+  .social { display: flex; gap: 1.4rem; }
+  .bottom { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; border-top: 1px solid var(--line-on-dark); padding-block: 1.5rem 2rem; }
+  .realty { display: flex; align-items: center; gap: 1rem; font-size: var(--step--1); letter-spacing: .18em; text-transform: uppercase; color: rgba(247,241,227,.75); }
+  .realty img { width: 84px; height: auto; }
+  .copy { margin: 0; font-size: var(--step--1); color: rgba(247,241,227,.55); display: flex; gap: .5rem; align-items: center; }
+  .copy :global(.star) { color: var(--gold); }
+  @media (max-width: 900px) { .top { grid-template-columns: 1fr 1fr; } .brandcol { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .top { grid-template-columns: 1fr; } }
+</style>

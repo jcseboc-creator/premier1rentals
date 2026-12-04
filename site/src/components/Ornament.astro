@@ -1,0 +1,15 @@
+---
+import Star from './Star.astro';
+interface Props { align?: 'left' | 'center' }
+const { align = 'center' } = Astro.props;
+---
+<div class:list={['ornament', `ornament--${align}`]} aria-hidden="true">
+  <span></span><Star size={12} /><span></span>
+</div>
+<style>
+  .ornament { display: flex; align-items: center; gap: .6rem; color: var(--gold); margin: 1.1rem 0 1.6rem; }
+  .ornament--center { justify-content: center; }
+  .ornament span { height: 1px; width: 48px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .ornament span:last-child { background: linear-gradient(90deg, var(--gold), transparent); }
+  .ornament--left span:first-child { display: none; }
+</style>
