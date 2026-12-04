@@ -1,0 +1,81 @@
+---
+interface Props { photos: { url: string; caption?: string }[]; name: string }
+const { photos, name } = Astro.props;
+const shown = photos.slice(0, 5);
+---
+{photos.length > 0 && (
+  <div class="gallery" data-gallery>
+    <div class:list={['grid', `n${Math.min(shown.length, 5)}`]}>
+      {shown.map((p, i) => (
+        <button type="button" class="tile" data-index={i} aria-label={`Open photo ${i + 1} of ${photos.length}${p.caption ? `: ${p.caption}` : ''}`}>
+          <img src={p.url} alt={p.caption ?? `${name} photo ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} />
+        </button>
+      ))}
+    </div>
+    {photos.length > 1 && <button type="button" class="btn btn-outline all" data-index="0">View all {photos.length} photos</button>}
+    <dialog class="lightbox" aria-label={`${name} photos`}>
+      <figure>
+        <img alt="" />
+        <figcaption></figcaption>
+      </figure>
+      <button type="button" class="lb-btn close" aria-label="Close photos">×</button>
+      <button type="button" class="lb-btn prev" aria-label="Previous photo">‹</button>
+      <button type="button" class="lb-btn next" aria-label="Next photo">›</button>
+      <script type="application/json" set:html={JSON.stringify(photos)} />
+    </dialog>
+  </div>
+)}
+
+<style>
+  .gallery { position: relative; }
+  .grid { display: grid; gap: 6px; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, minmax(160px, 260px)); }
+  .grid.n1 { grid-template-columns: 1fr; grid-template-rows: minmax(260px, 520px); }
+  .grid.n2 { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(260px, 420px); }
+  .tile { padding: 0; border: 0; background: var(--sand); cursor: zoom-in; overflow: hidden; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+  .tile:hover img { transform: scale(1.03); }
+  .grid.n5 .tile:first-child, .grid.n4 .tile:first-child, .grid.n3 .tile:first-child { grid-row: span 2; }
+  .all { position: absolute; right: 1rem; bottom: 1rem; background: var(--ivory); min-height: 40px; }
+  .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(0,0,0,.94); color: var(--ivory); }
+  .lightbox::backdrop { background: rgba(0,0,0,.94); }
+  figure { margin: 0; height: 100%; display: grid; place-items: center; padding: 4rem 5rem; }
+  figure img { max-height: calc(100dvh - 9rem); width: auto; object-fit: contain; }
+  figcaption { margin-top: 1rem; font-size: var(--step--1); letter-spacing: .1em; color: rgba(247,241,227,.75); }
+  .lb-btn { position: absolute; background: none; border: 1px solid var(--line-on-dark); color: var(--ivory); width: 48px; height: 48px; font-size: 1.6rem; cursor: pointer; border-radius: 50%; }
+  .lb-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .close { top: 1.2rem; right: 1.2rem; }
+  .prev { left: 1.2rem; top: 50%; translate: 0 -50%; }
+  .next { right: 1.2rem; top: 50%; translate: 0 -50%; }
+  @media (max-width: 760px) {
+    .grid, .grid.n2 { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .tile { aspect-ratio: 4 / 3; }
+    .tile:not(:first-child) { display: none; }
+    .grid.n5 .tile:first-child, .grid.n4 .tile:first-child, .grid.n3 .tile:first-child { grid-row: auto; }
+    figure { padding: 4rem 1rem; }
+  }
+</style>
+
+<script>
+  for (const g of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const dlg = g.querySelector('dialog')!;
+    const photos = JSON.parse(dlg.querySelector('script')!.textContent!) as { url: string; caption?: string }[];
+    const img = dlg.querySelector('img')!;
+    const cap = dlg.querySelector('figcaption')!;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + photos.length) % photos.length;
+      img.src = photos[i].url;
+      img.alt = photos[i].caption ?? `Photo ${i + 1}`;
+      cap.textContent = `${i + 1} / ${photos.length}${photos[i].caption ? ` — ${photos[i].caption}` : ''}`;
+    };
+    g.querySelectorAll<HTMLButtonElement>('[data-index]').forEach((b) =>
+      b.addEventListener('click', () => { show(Number(b.dataset.index)); dlg.showModal(); }));
+    dlg.querySelector('.close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.prev')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('.next')!.addEventListener('click', () => show(i + 1));
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+  }
+</script>

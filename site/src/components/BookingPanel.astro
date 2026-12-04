@@ -1,0 +1,105 @@
+---
+import type { Home } from '../lib/listings/load';
+import { formatMoney } from '../lib/booking/price';
+import { site } from '../config/site';
+interface Props { home: Home }
+const { home } = Astro.props;
+const maxGuests = Math.min(home.accommodates || home.brand.maxGuests, home.brand.maxGuests);
+const from = home.basePrice ? `${formatMoney(home.basePrice, home.currency ?? 'USD')}` : null;
+const cfg = {
+  listingId: home.brand.guestyListingId,
+  propertyName: home.brand.name,
+  maxGuests,
+  publicEmail: site.publicEmail,
+  accessKey: site.web3formsKey,
+};
+---
+<aside class="booking" id="book" aria-labelledby="book-title" data-booking={JSON.stringify(cfg)}>
+  <div class="sheet-head">
+    <h2 id="book-title">{from ? <>From <strong>{from}</strong> <span>/ night</span></> : 'Check availability'}</h2>
+    <button type="button" class="sheet-close" aria-label="Close booking panel">×</button>
+  </div>
+
+  <div class="pick">
+    <div class="field">
+      <label for="bk-dates">Dates</label>
+      <input id="bk-dates" type="text" placeholder="Check-in → Check-out" readonly />
+    </div>
+    <div class="field">
+      <label for="bk-guests">Guests</label>
+      <select id="bk-guests">
+        {Array.from({ length: maxGuests }, (_, i) => <option value={i + 1} selected={i === 1}>{i + 1} {i === 0 ? 'guest' : 'guests'}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div class="quote" aria-live="polite" data-quote>
+    <p class="hint">Choose your dates to see the total.</p>
+  </div>
+
+  <form class="details" data-details hidden novalidate>
+    <h3>Your details</h3>
+    <div class="two">
+      <div class="field"><label for="bk-first">First name</label><input id="bk-first" name="firstName" autocomplete="given-name" required /><p class="field-error" data-err="firstName"></p></div>
+      <div class="field"><label for="bk-last">Last name</label><input id="bk-last" name="lastName" autocomplete="family-name" required /><p class="field-error" data-err="lastName"></p></div>
+    </div>
+    <div class="field"><label for="bk-email">Email</label><input id="bk-email" name="email" type="email" autocomplete="email" required /><p class="field-error" data-err="email"></p></div>
+    <div class="field"><label for="bk-phone">Mobile phone</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel" required /><p class="field-error" data-err="phone"></p></div>
+    <div class="field"><label for="bk-msg">Message for your host <span class="opt">(optional)</span></label><textarea id="bk-msg" name="message" rows="3" placeholder="Who’s coming, the occasion, arrival time…"></textarea></div>
+    <label class="check"><input type="checkbox" name="smsConsent" /> <span>Text me updates about my stay. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+    <label class="check"><input type="checkbox" name="termsAccepted" required /> <span>I agree to the <a href="/policies" target="_blank">booking terms and privacy policy</a>.</span></label>
+    <p class="field-error" data-err="termsAccepted"></p>
+    <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light"></div>
+    <p class="field-error" data-err="turnstileToken"></p>
+    <button class="btn btn-gold submit" type="submit">Request to book</button>
+    <p class="fine">You won’t be charged until your request is approved.</p>
+  </form>
+
+  <div class="status" data-status role="status" hidden></div>
+</aside>
+
+<button type="button" class="mobile-bar" aria-controls="book" aria-expanded="false">
+  <span>{from ? <>From <strong>{from}</strong> / night</> : 'Check availability'}</span>
+  <span class="btn btn-gold">Check dates</span>
+</button>
+
+<style>
+  .booking { position: sticky; top: calc(var(--header-h) + 1.5rem); background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--accent-1); padding: 1.8rem; display: grid; gap: 1.2rem; box-shadow: 0 24px 60px rgba(0,0,0,.08); }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; }
+  h2 { font-size: var(--step-1); margin: 0; font-family: var(--font-body); letter-spacing: .02em; color: var(--charcoal); }
+  h2 strong { font-family: var(--font-display); font-weight: 500; font-size: 1.6em; color: var(--black); }
+  h2 span { color: var(--ink-muted); }
+  .sheet-close { display: none; background: none; border: 0; font-size: 2rem; cursor: pointer; width: 44px; height: 44px; }
+  .pick { display: grid; grid-template-columns: 1.6fr 1fr; gap: .6rem; }
+  .pick :global(input.form-control), .pick :global(input[readonly]) { cursor: pointer; background: #fff; }
+  .quote { font-size: var(--step--1); }
+  .quote :global(.hint) { color: var(--ink-muted); margin: 0; }
+  .quote :global(dl) { display: grid; grid-template-columns: 1fr auto; gap: .45rem 1rem; margin: 0; }
+  .quote :global(dt) { color: var(--ink-muted); }
+  .quote :global(dd) { margin: 0; text-align: right; }
+  .quote :global(.total) { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .3rem; font-weight: 600; color: var(--black); font-size: var(--step-0); }
+  .quote :global(.err) { color: #9B2C1F; margin: 0; }
+  .details { display: grid; gap: .9rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+  .details h3 { font-size: var(--step-1); margin: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .opt { text-transform: none; letter-spacing: 0; color: var(--ink-muted); }
+  .submit { width: 100%; }
+  .fine { font-size: var(--step--1); color: var(--ink-muted); text-align: center; margin: 0; }
+  .status:not([hidden]) { display: block; }
+  .mobile-bar { display: none; }
+  @media (max-width: 980px) {
+    .booking { position: fixed; inset: auto 0 0 0; top: auto; z-index: 60; max-height: 92dvh; overflow-y: auto; transform: translateY(105%); transition: transform .5s var(--ease); border-radius: 0; }
+    .booking.open { transform: none; }
+    .sheet-close { display: block; }
+    .mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem var(--gutter); background: var(--ivory); border: 0; border-top: 1px solid var(--line); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 -10px 30px rgba(0,0,0,.08); }
+    .mobile-bar strong { font-family: var(--font-display); font-size: 1.3em; }
+    .mobile-bar .btn { min-height: 44px; padding: .6em 1.2em; }
+  }
+  @media (max-width: 420px) { .pick, .two { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { initBookingPanel } from '../scripts/booking-panel-dom';
+  const el = document.querySelector<HTMLElement>('[data-booking]');
+  if (el) initBookingPanel(el);
+</script>

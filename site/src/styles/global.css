@@ -2,6 +2,7 @@
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 72px); }
 body {
   margin: 0;
