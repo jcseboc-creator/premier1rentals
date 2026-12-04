@@ -1,0 +1,6 @@
+# Copy to .dev.vars (never commit). Values from Guesty Booking Engine API + Cloudflare Turnstile.
+GUESTY_CLIENT_ID=
+GUESTY_CLIENT_SECRET=
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# 1 = use test fixtures instead of real Guesty (local development only)
+GUESTY_MOCK=1
