@@ -1,0 +1,89 @@
+[
+  {
+    "id": "TODO_GUESTY_ID_SUMMIT",
+    "title": "The Summit Social Lodge",
+    "description": "[PLACEHOLDER] The full description, photos and amenities load from Guesty once the Booking Engine API is connected.",
+    "bedrooms": 5,
+    "bathrooms": 3,
+    "accommodates": 12,
+    "amenities": [
+      "Wireless Internet",
+      "Air conditioning",
+      "Full kitchen",
+      "Free parking",
+      "Washer & dryer",
+      "Outdoor dining"
+    ],
+    "photos": [
+      {
+        "url": "/brand/summit-hero.jpg",
+        "caption": "The Summit Social Lodge"
+      }
+    ],
+    "houseRules": "[PLACEHOLDER] House rules load from Guesty.",
+    "cancellationPolicy": "moderate",
+    "checkInTime": "16:00",
+    "checkOutTime": "11:00",
+    "timezone": "America/Los_Angeles",
+    "basePrice": 395,
+    "currency": "USD"
+  },
+  {
+    "id": "TODO_GUESTY_ID_PALM",
+    "title": "The Palm Diamond",
+    "description": "[PLACEHOLDER] The full description, photos and amenities load from Guesty once the Booking Engine API is connected.",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "accommodates": 10,
+    "amenities": [
+      "Wireless Internet",
+      "Air conditioning",
+      "Full kitchen",
+      "Free parking",
+      "Washer & dryer",
+      "Outdoor dining"
+    ],
+    "photos": [
+      {
+        "url": "/brand/palm-diamond-hero.jpg",
+        "caption": "The Palm Diamond"
+      }
+    ],
+    "houseRules": "[PLACEHOLDER] House rules load from Guesty.",
+    "cancellationPolicy": "moderate",
+    "checkInTime": "16:00",
+    "checkOutTime": "11:00",
+    "timezone": "America/Los_Angeles",
+    "basePrice": 425,
+    "currency": "USD"
+  },
+  {
+    "id": "TODO_GUESTY_ID_RIVERS",
+    "title": "The River’s Ace",
+    "description": "[PLACEHOLDER] The full description, photos and amenities load from Guesty once the Booking Engine API is connected.",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "accommodates": 8,
+    "amenities": [
+      "Wireless Internet",
+      "Air conditioning",
+      "Full kitchen",
+      "Free parking",
+      "Washer & dryer",
+      "Outdoor dining"
+    ],
+    "photos": [
+      {
+        "url": "/brand/rivers-ace-hero.jpg",
+        "caption": "The River’s Ace"
+      }
+    ],
+    "houseRules": "[PLACEHOLDER] House rules load from Guesty.",
+    "cancellationPolicy": "moderate",
+    "checkInTime": "16:00",
+    "checkOutTime": "11:00",
+    "timezone": "America/Los_Angeles",
+    "basePrice": 325,
+    "currency": "USD"
+  }
+]
