@@ -11,7 +11,7 @@ export const mockGuestyFetch: typeof fetch = async (input, init) => {
   if (path === '/api/listings') {
     return res({
       results: properties.map((p, i) => ({
-        _id: p.guestyListingId, title: p.name, accommodates: 16, bedrooms: [5, 4, 3][i], bathrooms: [3, 3, 2][i],
+        _id: p.guestyListingId, title: p.name, accommodates: 16, bedrooms: [4, 4, 3][i], bathrooms: [4, 3, 2][i],
         amenities: ['Wireless Internet', 'Air conditioning', 'Kitchen', 'Free parking on premises', 'Washer', 'Dryer', 'Hot tub', 'BBQ grill', 'TV', 'Fireplace'],
         timezone: 'America/Los_Angeles',
         pictures: [{ large: p.hero, caption: p.name }],
