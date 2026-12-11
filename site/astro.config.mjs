@@ -23,6 +23,6 @@ export default defineConfig({
   site: 'https://premier1rentals.com',
   output: 'static',
   trailingSlash: 'never',
-  build: { format: 'directory' },
+  build: { format: 'file' },
   integrations: [launchGuard, sitemap({ filter: (page) => !page.includes('/404') })],
 });
