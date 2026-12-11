@@ -21,7 +21,7 @@ const cfg = {
     listingId: h.brand.guestyListingId,
     maxGuests: Math.min(h.accommodates || h.brand.maxGuests, h.brand.maxGuests),
     minAge: h.brand.minAge ?? null,
-    photo: h.brand.hero, // Guesty covers can carry text overlays
+    photo: h.brand.feature,
     checkInTime: fmtTime(h.checkInTime),
     checkOutTime: fmtTime(h.checkOutTime),
     accent1: h.brand.accent1,
