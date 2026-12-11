@@ -80,7 +80,8 @@ Collected from the WhatsApp chat during the meeting. The AI notetaker summary wi
 - **Booking:** instant, approval-free booking on the site with a live Guesty calendar and prices. All payments through Guesty.
 - **Guest protection:** at booking, the guest picks a **$500 security hold** (card hold, auto-released 48 hours after check-out) **or third-party trip insurance** (e.g. Proper, InsureAGuest; Netty to choose).
 - **Promo codes:** a promo-code field on the booking page; codes managed in Guesty.
-- **Email:** one shared inbox, `info@` on the business domain (Outlook or GoDaddy, Netty researching). Note: the notetaker wrote "premieronerentals.com"; the domain is premier1rentals.com.
+- **Email (for now):** the site keeps premier1realty@yahoo.com until the new business inbox is set up (Jenine, 12 Dec).
+- **Email (later):** one shared inbox, `info@` on the business domain (Outlook or GoDaddy, Netty researching). Note: the notetaker wrote "premieronerentals.com"; the domain is premier1rentals.com.
 - **Phone:** Netty to pick a business phone service (Quo, Krisp, Dialpad).
 
 ### Netty to send
