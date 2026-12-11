@@ -22,16 +22,16 @@
     ],
     "houseRules": "[PLACEHOLDER] House rules load from Guesty.",
     "cancellationPolicy": "moderate",
-    "checkInTime": "16:00",
-    "checkOutTime": "11:00",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
     "timezone": "America/Los_Angeles",
     "basePrice": 395,
     "currency": "USD"
   },
   {
     "id": "69988f3999b9dd0014e0b969",
-    "title": "The Palm Diamond",
-    "description": "[PLACEHOLDER] The full description, photos and amenities load from Guesty once the Booking Engine API is connected.",
+    "title": "Luxury Family Oasis with Game Room, Heated Pool & Private Jacuzzi Suite",
+    "description": "Welcome to your ultimate Palm Springs retreat! This spacious private residence combines resort-style luxury, family-friendly fun, and an unbeatable location — the perfect setting for making unforgettable memories.\n\nSleeping arrangements: this home comfortably accommodates large families and groups with flexible sleeping options.\nMaster suite: 1 King bed + 1 Twin futon, private en-suite bathroom with jacuzzi tub\nBedroom 2: 1 Queen bed + 1 Twin trundle\nBedroom 3: 2 Twin XL beds\nBedroom 4: 3 Full beds (including a bunk bed) + 1 Twin trundle\nGame room: 1 Twin futon\nLiving room: 1 Twin sleeper sofa\n\nStep into the open-concept living space, where the fully stocked chef’s kitchen flows seamlessly into a large dining area and comfortable living room with plush seating and surround-sound TV. A dedicated coffee bar with multiple brewing options makes mornings a treat for any coffee lover. Every bedroom is equipped with its own TV, ensuring everyone has a cozy space to unwind. Head to the game room for endless fun — it’s packed with air hockey, pool, ping pong, and family games for all ages.\n\nStep outside to your own private backyard oasis, fully enclosed for privacy and relaxation. Take a dip in the deep heated pool and jacuzzi (heating available at an additional cost), challenge your friends to a game of mini golf or bocce ball, or grill out in the BBQ kitchen complete with a large BBQ, sink, and mini fridge, and enjoy your meal alfresco on the large outdoor dining table.\n\nFantastic location:\n2 minutes from Palm Springs International Airport\n5 minutes from major shopping and dining\n7–10 minutes from Agua Caliente Resorts\n10 minutes from Downtown Palm Springs\n20 minutes from Casino Morongo Resort\n40 minutes to Joshua Tree\n50 minutes to Coachella",
     "bedrooms": 4,
     "bathrooms": 3,
     "accommodates": 16,
@@ -49,10 +49,10 @@
         "caption": "The Palm Diamond"
       }
     ],
-    "houseRules": "[PLACEHOLDER] House rules load from Guesty.",
+    "houseRules": "Primary guest must be 25 or older. A valid government-issued ID and a short lease agreement are required after booking and before check-in, per City of Palm Springs rules.\nPalm Springs city regulations are strict: no outdoor music at any time, and indoor music must not be heard outside. Violations can result in city fines and immediate cancellation.\nThe home is close to the airport, so you may occasionally hear flight-path noise.\nPool service: Wednesdays & Saturdays, 7:00 AM – 12:00 PM. Gardening: Thursdays, 8:00 AM – 12:00 PM.",
     "cancellationPolicy": "moderate",
-    "checkInTime": "16:00",
-    "checkOutTime": "11:00",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
     "timezone": "America/Los_Angeles",
     "basePrice": 425,
     "currency": "USD"
@@ -80,8 +80,8 @@
     ],
     "houseRules": "[PLACEHOLDER] House rules load from Guesty.",
     "cancellationPolicy": "moderate",
-    "checkInTime": "16:00",
-    "checkOutTime": "11:00",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
     "timezone": "America/Los_Angeles",
     "basePrice": 325,
     "currency": "USD"

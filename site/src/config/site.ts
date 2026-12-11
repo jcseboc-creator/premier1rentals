@@ -8,6 +8,8 @@ export interface SiteConfig {
   /** Shown publicly on the site. */
   publicEmail: string;
   phone: string | null;
+  /** Business hours shown on the About page and footer. */
+  hours: string;
   instagram: string | null;
   tiktok: string | null;
   /** Web3Forms public access key (safe to expose; tied to the notify inbox). */
@@ -27,6 +29,7 @@ export const site: SiteConfig = {
   cohostNotifyEmail: 'premier1realty@yahoo.com',
   publicEmail: 'premier1realty@yahoo.com',
   phone: null,
+  hours: 'Every day, 8 AM – 6 PM',
   instagram: null,
   tiktok: null,
   web3formsKey: 'REPLACE_WITH_WEB3FORMS_KEY',

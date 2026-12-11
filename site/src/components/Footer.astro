@@ -28,6 +28,7 @@ const year = new Date().getFullYear();
       <h2 class="eyebrow">Get in touch</h2>
       <ul>
         <li><a href={`mailto:${site.publicEmail}`}>{site.publicEmail}</a></li>
+        <li>{site.hours}</li>
         {site.phone && <li><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></li>}
       </ul>
       {(site.instagram || site.tiktok) && (

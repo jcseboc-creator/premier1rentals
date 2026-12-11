@@ -89,7 +89,7 @@ Hi {{guest_first}},
 Your Big Bear getaway is almost here! A few things to know before you arrive:
 
 - **Address:** [FROM NETTY]
-- **Check-in:** after [4:00 PM] · **Check-out:** by [11:00 AM]
+- **Check-in:** after 3:00 PM · **Check-out:** by 10:00 AM
 - **Parking:** [FROM NETTY]
 - **Mountain driving:** in winter, check road conditions and carry chains. Big Bear roads can change quickly.
 - **House rules:** [FROM NETTY / Guesty house rules]
@@ -115,13 +115,13 @@ Welcome! Here's everything you need today:
 
 - **Door code:** [FROM NETTY / Guesty door code variable]
 - **Wi-Fi:** [NETWORK] / [PASSWORD]
-- **Check-in:** from [4:00 PM]
+- **Check-in:** from 3:00 PM
 - **Need anything?** Text or call us at [QUO NUMBER].
 
 Enjoy the mountains!
 Netty, Premier 1 Rentals
 
-**Text:** Welcome to {{listing_nickname}}, {{guest_first}}! Door code: [CODE]. Wi-Fi: [NETWORK] / [PASSWORD]. Check-in from [4 PM]. Text us here anytime if you need anything. – Netty
+**Text:** Welcome to {{listing_nickname}}, {{guest_first}}! Door code: [CODE]. Wi-Fi: [NETWORK] / [PASSWORD]. Check-in from 3 PM. Text us here anytime if you need anything. – Netty
 
 ---
 

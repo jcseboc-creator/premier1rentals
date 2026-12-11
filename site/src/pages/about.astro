@@ -8,7 +8,8 @@ import { site } from '../config/site';
     <div class="portrait" aria-hidden="true"><img src="/brand/monogram.png" alt="" width="320" height="320" /></div>
     <div>
       <p class="eyebrow">About Premier 1 Rentals</p>
-      <h1>Hosted by <span class="script">Netty</span></h1>
+      <h1>Founded by <span class="script">Netty</span></h1>
+      <p class="sub">Hosted by the Premier 1 Rentals team.</p>
       <Ornament align="left" />
       <p class="lead">[PLACEHOLDER — Netty’s story: how Premier 1 Rentals started, what she loves about hosting, and what guests can expect. Two or three short paragraphs.]</p>
       <p>Premier 1 Rentals is a Premier 1 Realty company. We host our own homes in Big Bear Lake, Palm Springs and Laughlin, and co-host homes for owners who want the same standard of care.</p>
@@ -23,6 +24,7 @@ import { site } from '../config/site';
       <dl>
         <dt>Email</dt><dd><a href={`mailto:${site.publicEmail}`}>{site.publicEmail}</a></dd>
         {site.phone && <><dt>Phone</dt><dd><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></dd></>}
+        <dt>Hours</dt><dd>{site.hours}</dd>
         <dt>Booking</dt><dd><a href="/stays">Check availability</a></dd>
         <dt>Owners</dt><dd><a href="/co-hosting">Co-hosting inquiries</a></dd>
       </dl>
@@ -36,6 +38,7 @@ import { site } from '../config/site';
   h1 { font-size: var(--step-5); }
   h1 .script { font-size: 1.1em; }
   .lead { font-size: var(--step-1); }
+  .sub { font-family: var(--font-display); font-style: italic; font-size: var(--step-2); margin: -.5rem 0 0; }
   .contact { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3rem; align-items: start; }
   .contact h2 { font-size: var(--step-3); }
   dl { display: grid; grid-template-columns: 140px 1fr; gap: 1rem 2rem; margin: 0; }

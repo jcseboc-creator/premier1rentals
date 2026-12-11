@@ -16,6 +16,13 @@ export interface PropertyBrand {
   accent2: string;
   /** Guest cap used for form validation; keep in sync with Guesty "accommodates". */
   maxGuests: number;
+  /** Shown under "Good to know" on the home's page (confirmed with Netty, Dec 2026). */
+  parking?: string;
+  poolSpa?: string;
+  /** Minimum age of the guest who books, if stricter than the site-wide rule. */
+  minAge?: number;
+  /** Short-term rental permit, shown on the home's page where the city requires it. */
+  permit?: string;
 }
 
 export const properties: PropertyBrand[] = [
@@ -32,6 +39,8 @@ export const properties: PropertyBrand[] = [
     accent1: '#183C32',
     accent2: '#6B7F5E',
     maxGuests: 16,
+    parking: 'Free parking for up to 5 cars.',
+    poolSpa: 'Spa included at no extra charge.',
   },
   {
     slug: 'palm-diamond',
@@ -46,6 +55,10 @@ export const properties: PropertyBrand[] = [
     accent1: '#22807F',
     accent2: '#DCA396',
     maxGuests: 16,
+    parking: 'Free parking for up to 4 cars.',
+    poolSpa: 'Heated pool and jacuzzi. Pool heating is $150 a night, charged for every night of the stay; request it at least 48 hours before arrival. The pool is kept at 85°F. The spa isn’t heated separately and has no jets.',
+    minAge: 25,
+    permit: 'City of Palm Springs Permit #051730',
   },
   {
     slug: 'rivers-ace',
@@ -60,6 +73,7 @@ export const properties: PropertyBrand[] = [
     accent1: '#173A5E',
     accent2: '#348EA6',
     maxGuests: 16,
+    poolSpa: 'Hot tub available for an extra charge.',
   },
 ];
 

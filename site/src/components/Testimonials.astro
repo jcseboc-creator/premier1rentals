@@ -1,7 +1,10 @@
 ---
 import Ornament from './Ornament.astro';
+import Stars from './Stars.astro';
 import { testimonials } from '../config/guest-content';
+import { bySlug } from '../config/properties';
 const [featured, ...rest] = testimonials;
+const homeName = (slug?: string) => (slug ? bySlug(slug)?.name : undefined);
 ---
 <section class="section testimonials" aria-labelledby="reviews-title">
   <div class="container">
@@ -13,16 +16,18 @@ const [featured, ...rest] = testimonials;
 
     <figure class="featured" data-reveal>
       <span class="mark" aria-hidden="true">“</span>
+      <Stars size={16} />
       <blockquote><p>{featured.quote}</p></blockquote>
-      <figcaption>{featured.name}</figcaption>
+      <figcaption>{featured.name}{homeName(featured.home) && <span class="home"> · stayed at {homeName(featured.home)}</span>}</figcaption>
     </figure>
 
     <ul class="more">
       {rest.map((t) => (
         <li data-reveal>
           <figure>
+            <Stars />
             <blockquote><p>“{t.quote}”</p></blockquote>
-            <figcaption>{t.name}</figcaption>
+            <figcaption>{t.name}{homeName(t.home) && <span class="home"> · stayed at {homeName(t.home)}</span>}</figcaption>
           </figure>
         </li>
       ))}
@@ -39,7 +44,8 @@ const [featured, ...rest] = testimonials;
     display: block; font-family: var(--font-display); font-size: clamp(5rem, 4rem + 4vw, 8rem);
     line-height: .6; height: .45em; color: var(--gold);
   }
-  .featured blockquote { margin: 0; }
+  .featured blockquote { margin: 1rem 0 0; }
+  .home { letter-spacing: .08em; text-transform: none; font-weight: 500; color: var(--ink-muted); }
   .featured p {
     font-family: var(--font-display); font-style: italic; font-size: var(--step-2);
     line-height: 1.4; color: var(--black); margin: 0;
@@ -53,7 +59,7 @@ const [featured, ...rest] = testimonials;
   .more { list-style: none; padding: 0; margin: clamp(3rem, 5vw, 4.5rem) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
   .more li { border-top: 1px solid var(--gold); padding-top: 1.5rem; }
   .more figure { margin: 0; }
-  .more blockquote { margin: 0; }
+  .more blockquote { margin: .7rem 0 0; }
   .more p { margin: 0; font-size: var(--step-0); line-height: 1.7; color: var(--charcoal); }
   .more figcaption { margin-top: 1rem; }
 

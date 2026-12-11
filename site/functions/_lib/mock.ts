@@ -17,7 +17,7 @@ export const mockGuestyFetch: typeof fetch = async (input, init) => {
         pictures: [{ large: p.hero, caption: p.name }],
         publicDescription: { summary: `[MOCK] ${p.name} in ${p.city}.`, space: '[MOCK] Description comes from Guesty.', houseRules: '[MOCK] House rules come from Guesty.' },
         prices: { basePrice: [395, 425, 325][i], currency: 'USD' },
-        terms: { cancellation: 'moderate' }, defaultCheckInTime: '16:00', defaultCheckOutTime: '11:00',
+        terms: { cancellation: 'moderate' }, defaultCheckInTime: '15:00', defaultCheckOutTime: '10:00',
       })),
     });
   }
