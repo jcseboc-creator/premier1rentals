@@ -36,7 +36,7 @@ export const site: SiteConfig = {
   bookingNotifyEmail: 'premier1realty@yahoo.com',
   cohostNotifyEmail: 'premier1realty@yahoo.com',
   publicEmail: 'premier1realty@yahoo.com',
-  phone: null,
+  phone: '(323) 422-5192',
   hours: 'Every day, 8 AM – 6 PM',
   instagram: null,
   tiktok: null,
