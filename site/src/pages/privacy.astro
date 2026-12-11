@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+const updated = 'December 2026';
+---
+<Base title="Privacy policy" description="What information Premier 1 Rentals collects through this website, how it’s used, and how to ask about or delete it.">
+  <article class="section container prose">
+    <p class="eyebrow">Policies</p>
+    <h1>Privacy policy</h1>
+    <p class="meta">Last updated {updated} · See also our <a href="/terms">booking terms</a>.</p>
+    <p class="note">[REVIEW WITH NETTY — plain-language summary; confirm details before launch.]</p>
+
+    <h2>What we collect</h2>
+    <p>Only what you choose to send us through a form on this site:</p>
+    <ul>
+      <li><strong>Booking requests:</strong> your name, email, phone number, dates, number of guests and any message.</li>
+      <li><strong>Co-hosting enquiries:</strong> your name, email, phone number, property address and any notes.</li>
+      <li><strong>Newsletter sign-up</strong> (if offered): your email address.</li>
+    </ul>
+
+    <h2>How we use it</h2>
+    <p>To reply to you, manage your booking and stay, and, if you tick the box, send text updates about your reservation. We don’t use it for anything else, and we <strong>never sell or share your information</strong> for advertising.</p>
+
+    <h2>Who helps us</h2>
+    <ul>
+      <li><strong>Guesty</strong>, our booking system, stores booking requests and reservations.</li>
+      <li><strong>Web3Forms</strong> delivers form submissions to our inbox by email.</li>
+      <li><strong>Cloudflare</strong> hosts this site and provides spam protection and visitor statistics.</li>
+      <li>Our <strong>payment provider</strong> handles card payments through the secure payment link; we never see your full card number.</li>
+    </ul>
+
+    <h2>Cookies</h2>
+    <p>This site doesn’t use advertising or tracking cookies, so there’s no cookie banner. Our visitor statistics (Cloudflare Web Analytics) count page views without cookies and without identifying you. Our spam check (Cloudflare Turnstile) runs only on the booking form to tell people from bots.</p>
+
+    <h2>How long we keep it</h2>
+    <p>Booking records are kept as long as needed for the stay, our accounts and the law. Enquiries that don’t lead to a booking are deleted when no longer needed.</p>
+
+    <h2>Your choices</h2>
+    <p>You can ask to see, correct or delete the information we hold about you, or stop text messages at any time by replying STOP. California residents have these rights under the CCPA. Email <a href={`mailto:${site.publicEmail}`}>{site.publicEmail}</a> and we’ll respond within 30 days.</p>
+
+    <h2>Text messages</h2>
+    <p>If you tick “Text me updates about my stay,” we’ll send messages about your reservation only. Message and data rates may apply. Reply STOP to opt out or HELP for help. We don’t share your phone number for marketing.</p>
+
+    <h2>Children</h2>
+    <p>This site isn’t aimed at children under 13, and we don’t knowingly collect their information.</p>
+  </article>
+</Base>
+<style>
+  .prose { max-width: 760px; }
+  .prose h1 { font-size: var(--step-4); }
+  .prose h2 { font-size: var(--step-2); margin-top: 2.5rem; }
+  .prose li { margin-bottom: .6rem; }
+  .meta { color: var(--ink-muted); font-size: var(--step--1); }
+  .note { background: rgba(212,180,119,.15); border-left: 2px solid var(--gold); padding: .8rem 1rem; font-size: var(--step--1); }
+</style>

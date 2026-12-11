@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+const updated = 'December 2026';
+---
+<Base title="Booking terms" description="How booking requests, payment, cancellations and house rules work when you book a Premier 1 Rentals home directly.">
+  <article class="section container prose">
+    <p class="eyebrow">Policies</p>
+    <h1>Booking terms</h1>
+    <p class="meta">Last updated {updated} · See also our <a href="/privacy">privacy policy</a>.</p>
+    <p class="note">[REVIEW WITH NETTY — plain-language summary; confirm details before launch.]</p>
+
+    <p>These terms apply when you request and book a stay at a Premier 1 Rentals home through {site.domain}. Bookings made on Airbnb, Vrbo or other platforms follow that platform’s terms instead.</p>
+
+    <h2>How booking works</h2>
+    <ol>
+      <li><strong>Request.</strong> Choose your dates and send a booking request. Nothing is charged at this stage, and your dates are not reserved yet.</li>
+      <li><strong>Approval.</strong> We review your request, usually within one business day, and reply by email.</li>
+      <li><strong>Payment.</strong> Once approved, you’ll receive a secure payment link. Your stay is confirmed only when payment is received.</li>
+      <li><strong>Before you arrive.</strong> Check-in details, including the address and access instructions, are sent before arrival.</li>
+    </ol>
+    <p>We may decline a request, for example if the dates are no longer available or the stay doesn’t fit the home.</p>
+
+    <h2>Prices and payment</h2>
+    <p>Prices shown on this site come from our booking system and include the nightly rate, cleaning fee and applicable taxes. The total in your payment link is the amount due. Payments are processed securely by our payment provider; we never see or store your full card number.</p>
+
+    <h2>Cancellations</h2>
+    <p>Each home has its own cancellation policy, shown on the home’s page and confirmed in your payment link before you pay. [CONFIRM WITH NETTY: refund timing and any security deposit.]</p>
+
+    <h2>Guests and house rules</h2>
+    <ul>
+      <li>The guest who books must be at least [21] years old and stay at the home. [CONFIRM AGE WITH NETTY]</li>
+      <li>The number of guests may not exceed the maximum shown for the home.</li>
+      <li>Each home’s house rules are listed on its page. By booking, you agree to follow them and to respect the home and its neighbors.</li>
+      <li>Events and parties need our approval in advance. [CONFIRM WITH NETTY]</li>
+    </ul>
+
+    <h2>Damage</h2>
+    <p>You’re responsible for damage caused during your stay beyond normal wear and tear. [CONFIRM WITH NETTY: deposit or damage-protection details.]</p>
+
+    <h2>Questions</h2>
+    <p>Email <a href={`mailto:${site.publicEmail}`}>{site.publicEmail}</a> and we’ll help.</p>
+  </article>
+</Base>
+<style>
+  .prose { max-width: 760px; }
+  .prose h1 { font-size: var(--step-4); }
+  .prose h2 { font-size: var(--step-2); margin-top: 2.5rem; }
+  .prose li { margin-bottom: .6rem; }
+  .meta { color: var(--ink-muted); font-size: var(--step--1); }
+  .note { background: rgba(212,180,119,.15); border-left: 2px solid var(--gold); padding: .8rem 1rem; font-size: var(--step--1); }
+</style>

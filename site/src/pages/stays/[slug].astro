@@ -83,7 +83,7 @@ const jsonLd = {
         <dl>
           {home.checkInTime && <><dt>Check-in</dt><dd>After {fmtTime(home.checkInTime)}</dd></>}
           {home.checkOutTime && <><dt>Check-out</dt><dd>By {fmtTime(home.checkOutTime)}</dd></>}
-          {cancellation && <><dt>Cancellation</dt><dd>{cancellation} policy — full terms are shown before you pay. <a href="/policies">Booking terms</a></dd></>}
+          {cancellation && <><dt>Cancellation</dt><dd>{cancellation} policy — full terms are shown before you pay. <a href="/terms">Booking terms</a></dd></>}
           <dt>Payment</dt><dd>Nothing is charged when you request. Once approved, we send a secure payment link.</dd>
         </dl>
         {home.houseRules && (<><h3>House rules</h3><p class="rules">{home.houseRules}</p></>)}

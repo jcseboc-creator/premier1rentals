@@ -1,0 +1,20 @@
+# Cloudflare Pages response headers.
+# HTTPS: Cloudflare redirects http:// to https:// on *.pages.dev automatically. For the real
+# domain, also turn on SSL/TLS → Edge Certificates → "Always Use HTTPS" (launch guide Part 5).
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+
+# Keep the free preview address (…pages.dev) out of Google so it never competes with premier1rentals.com.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
