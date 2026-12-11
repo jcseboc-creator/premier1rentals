@@ -1,0 +1,63 @@
+---
+import Ornament from './Ornament.astro';
+import { testimonials } from '../config/guest-content';
+const [featured, ...rest] = testimonials;
+---
+<section class="section testimonials" aria-labelledby="reviews-title">
+  <div class="container">
+    <header class="head" data-reveal>
+      <p class="eyebrow">Guest reviews</p>
+      <h2 id="reviews-title">In our guests’ words</h2>
+      <Ornament />
+    </header>
+
+    <figure class="featured" data-reveal>
+      <span class="mark" aria-hidden="true">“</span>
+      <blockquote><p>{featured.quote}</p></blockquote>
+      <figcaption>{featured.name}</figcaption>
+    </figure>
+
+    <ul class="more">
+      {rest.map((t) => (
+        <li data-reveal>
+          <figure>
+            <blockquote><p>“{t.quote}”</p></blockquote>
+            <figcaption>{t.name}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .head { text-align: center; }
+  .head h2 { font-size: var(--step-4); margin-bottom: 0; }
+
+  .featured { position: relative; max-width: 54rem; margin: 2.5rem auto 0; text-align: center; }
+  .mark {
+    display: block; font-family: var(--font-display); font-size: clamp(5rem, 4rem + 4vw, 8rem);
+    line-height: .6; height: .45em; color: var(--gold);
+  }
+  .featured blockquote { margin: 0; }
+  .featured p {
+    font-family: var(--font-display); font-style: italic; font-size: var(--step-2);
+    line-height: 1.4; color: var(--black); margin: 0;
+  }
+  figcaption {
+    margin-top: 1.4rem; font-size: var(--step--1); letter-spacing: .22em; text-transform: uppercase;
+    font-weight: 600; color: var(--gold-deep);
+  }
+  figcaption::before { content: '— '; }
+
+  .more { list-style: none; padding: 0; margin: clamp(3rem, 5vw, 4.5rem) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+  .more li { border-top: 1px solid var(--gold); padding-top: 1.5rem; }
+  .more figure { margin: 0; }
+  .more blockquote { margin: 0; }
+  .more p { margin: 0; font-size: var(--step-0); line-height: 1.7; color: var(--charcoal); }
+  .more figcaption { margin-top: 1rem; }
+
+  @media (max-width: 860px) {
+    .more { grid-template-columns: 1fr; gap: 2rem; }
+  }
+</style>

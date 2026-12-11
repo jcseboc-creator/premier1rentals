@@ -1,0 +1,47 @@
+---
+import Star from './Star.astro';
+import { addOns } from '../config/guest-content';
+---
+<section id="add-ons" class="section addons" aria-labelledby="addons-title">
+  <div class="container grid">
+    <header class="intro" data-reveal>
+      <p class="eyebrow">Add-ons</p>
+      <h2 id="addons-title">Make it <span class="script">an occasion.</span></h2>
+      <p>Optional extras we arrange for you. Mention what you’d like in your booking request, and we’ll confirm availability and pricing when we reply.</p>
+      <a class="btn btn-outline" href="/stays">Find your dates</a>
+    </header>
+
+    <ul class="list">
+      {addOns.map((a) => (
+        <li data-reveal>
+          <Star size={14} />
+          <h3>{a.title}</h3>
+          <p>{a.body}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .intro { position: sticky; top: calc(var(--header-h) + 2rem); }
+  .intro h2 { font-size: var(--step-4); }
+  .intro .script { display: block; font-size: 1.15em; margin-top: .15em; }
+  .intro p { color: var(--ink-muted); font-size: var(--step-1); line-height: 1.6; max-width: 30rem; }
+  .intro .btn { margin-top: .5rem; }
+
+  .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 2.5rem; }
+  .list li { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+  .list :global(.star) { color: var(--gold-deep); }
+  .list h3 { font-size: var(--step-2); margin: .9rem 0 .6rem; }
+  .list p { margin: 0; color: var(--charcoal); }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .intro { position: static; }
+  }
+  @media (max-width: 560px) {
+    .list { grid-template-columns: 1fr; gap: 2rem; }
+  }
+</style>

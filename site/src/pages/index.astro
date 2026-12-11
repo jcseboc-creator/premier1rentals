@@ -6,6 +6,8 @@ import HomesTriptych from '../components/HomesTriptych.astro';
 import StoryBlock from '../components/StoryBlock.astro';
 import Ornament from '../components/Ornament.astro';
 import Star from '../components/Star.astro';
+import Testimonials from '../components/Testimonials.astro';
+import AddOns from '../components/AddOns.astro';
 import { loadHomes } from '../lib/listings/load';
 import { site } from '../config/site';
 
@@ -60,11 +62,15 @@ const jsonLd = {
     </div>
   </section>
 
+  <Testimonials />
+
   <StoryBlock image="/brand/palm-diamond-hero.jpg" imageAlt="Pool and loungers at The Palm Diamond" eyebrow="Hosted by Premier 1" title="Thoughtful hosting, down to the last detail." tone="sand">
     <p>Fresh linens and a spotless home. Clear arrival instructions before you leave the house. A real person a message away while you’re there. We host every stay the way we’d want to be hosted.</p>
     <p>[PLACEHOLDER — a few lines from Netty about why she started Premier 1 Rentals.]</p>
     <a class="btn btn-outline" href="/about">Meet your host</a>
   </StoryBlock>
+
+  <AddOns />
 
   <section class="section owners" aria-labelledby="owners-title">
     <div class="container owners-inner" data-reveal>
