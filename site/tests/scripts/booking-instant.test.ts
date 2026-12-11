@@ -20,6 +20,7 @@ describe('instant booking controller', () => {
     expect(String(fetchFn.mock.calls[0][0])).toBe('/api/book');
     expect(r.status).toBe('booked');
     expect(r.message).toContain('ABC123');
+    expect(r.confirmationCode).toBe('ABC123');
     const [payload, opts] = sendEmail.mock.calls[0] as unknown as [Record<string, string>, { subject: string }];
     expect(opts.subject).toBe('New booking — The Palm Diamond — 2099-12-20 to 2099-12-23');
     expect(payload['Damage protection']).toMatch(/insurance/i);

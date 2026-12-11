@@ -15,6 +15,7 @@ export type BookingInput = Omit<BookInput, 'listingId'>;
 export interface BookResult {
   status: 'booked' | 'price-changed' | 'uncertain' | 'error';
   message: string;
+  confirmationCode?: string;
   fieldErrors?: Record<string, string>;
   summary?: PriceSummary;
   quote?: Quote;
@@ -115,7 +116,7 @@ export function createBookingController(d: Deps) {
         'Guesty reservation': body.reservationId ?? '',
         Status: 'Confirmed and paid in Guesty',
       });
-      return { status: 'booked', message: bookedMessage(body.confirmationCode ?? '') };
+      return { status: 'booked', message: bookedMessage(body.confirmationCode ?? ''), confirmationCode: body.confirmationCode ?? '' };
     }
     if (res?.status === 409 && body.code === 'PRICE_CHANGED') {
       return { status: 'price-changed', message: body.message ?? 'The price has changed.', summary: body.summary, quote: body.quote };

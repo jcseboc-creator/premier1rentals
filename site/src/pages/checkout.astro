@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadHomes } from '../lib/listings/load';
+import { site } from '../config/site';
+
+const homes = await loadHomes();
+const fmtTime = (t?: string) => {
+  if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return t ?? '';
+  const [h, m] = t.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
+};
+// Everything the page needs per home; it picks one from the link (?home=…) in the browser.
+const cfg = {
+  stripeKey: site.stripePublishableKey,
+  publicEmail: site.publicEmail,
+  accessKey: site.web3formsKey,
+  homes: homes.map((h) => ({
+    slug: h.brand.slug,
+    name: h.brand.name,
+    place: `${h.brand.city}, ${h.brand.region}`,
+    listingId: h.brand.guestyListingId,
+    maxGuests: Math.min(h.accommodates || h.brand.maxGuests, h.brand.maxGuests),
+    minAge: h.brand.minAge ?? null,
+    photo: h.brand.hero, // Guesty covers can carry text overlays
+    checkInTime: fmtTime(h.checkInTime),
+    checkOutTime: fmtTime(h.checkOutTime),
+    accent1: h.brand.accent1,
+    accent2: h.brand.accent2,
+  })),
+};
+---
+<Base title="Checkout" description="Confirm and pay for your stay with Premier 1 Rentals." noindex>
+  <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+  <div class="section container checkout" data-checkout={JSON.stringify(cfg)}>
+    <a class="back" href="/stays" data-back>← Back to the home</a>
+    <h1 data-title>Confirm and pay</h1>
+
+    <p class="form-status" data-notice role="status" hidden></p>
+
+    <div class="grid" data-main hidden>
+      <form class="pay" data-form novalidate>
+        <section aria-labelledby="co-details">
+          <h2 id="co-details">Your details</h2>
+          <div class="two">
+            <div class="field"><label for="co-first">First name</label><input id="co-first" name="firstName" autocomplete="given-name" required /><p class="field-error" data-err="firstName"></p></div>
+            <div class="field"><label for="co-last">Last name</label><input id="co-last" name="lastName" autocomplete="family-name" required /><p class="field-error" data-err="lastName"></p></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="co-email">Email</label><input id="co-email" name="email" type="email" autocomplete="email" required /><p class="field-error" data-err="email"></p></div>
+            <div class="field"><label for="co-phone">Mobile phone</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" required /><p class="field-error" data-err="phone"></p></div>
+          </div>
+          <div class="field"><label for="co-msg">Message for your host <span class="opt">(optional)</span></label><textarea id="co-msg" name="message" rows="3" placeholder="Who’s coming, the occasion, arrival time…"></textarea></div>
+          <label class="check"><input type="checkbox" name="smsConsent" /> <span>Text me updates about my stay. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+        </section>
+
+        <fieldset aria-describedby="co-protect-help">
+          <legend><h2>Damage protection</h2></legend>
+          <p class="help" id="co-protect-help">Choose one. Either covers accidental damage during your stay.</p>
+          <label class="option"><input type="radio" name="protection" value="hold" /> <span><strong>$500 refundable security hold</strong> A temporary hold on your card, not a charge. It’s released automatically 48 hours after check-out.</span></label>
+          <label class="option"><input type="radio" name="protection" value="insurance" /> <span><strong>Trip insurance instead</strong> {site.insurance ? <>Buy damage protection from <a href={site.insurance.url} target="_blank" rel="noopener">{site.insurance.name}</a>; we’ll email you the details.</> : <>We’ll email you how to buy damage protection from our insurance partner.</>}</span></label>
+          <p class="field-error" data-err="protection"></p>
+        </fieldset>
+
+        <section aria-labelledby="co-payment">
+          <h2 id="co-payment">Payment</h2>
+          <div class="card" data-card aria-labelledby="co-payment"></div>
+          <p class="field-error" data-err="ccToken"></p>
+          <p class="help">Your card is charged the total when you book. Payments are processed securely by Stripe; we never see your card number.</p>
+        </section>
+
+        <section class="agree">
+          <label class="check"><input type="checkbox" name="rulesAccepted" /> <span data-rules>I’ll be staying at the home and I agree to its house rules.</span></label>
+          <p class="field-error" data-err="rulesAccepted"></p>
+          <label class="check"><input type="checkbox" name="termsAccepted" required /> <span>I agree to the <a href="/terms" target="_blank">booking terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
+          <p class="field-error" data-err="termsAccepted"></p>
+          <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light"></div>
+          <p class="field-error" data-err="turnstileToken"></p>
+          <button class="btn btn-gold submit" type="submit" data-submit>Confirm and pay</button>
+          <p class="form-status" data-status role="status" hidden></p>
+        </section>
+      </form>
+
+      <aside class="summary" aria-labelledby="co-stay">
+        <img class="photo" data-photo alt="" />
+        <div class="sum-body">
+          <p class="eyebrow" data-place></p>
+          <h2 id="co-stay" data-name></h2>
+          <dl class="stay">
+            <dt>Check-in</dt><dd data-in></dd>
+            <dt>Check-out</dt><dd data-out></dd>
+            <dt>Guests</dt><dd data-guests></dd>
+          </dl>
+          <a class="change" data-change href="/stays">Change dates or guests</a>
+          <div class="quote" data-quote aria-live="polite"><p class="hint">Checking live prices…</p></div>
+          <div class="promo">
+            <label for="co-promo">Promo code</label>
+            <div class="promo-row">
+              <input id="co-promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" />
+              <button type="button" class="btn btn-outline" data-promo-apply>Apply</button>
+            </div>
+            <p class="promo-msg" data-promo-msg aria-live="polite"></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="done" data-done hidden tabindex="-1" aria-labelledby="co-done">
+      <p class="eyebrow">Booking confirmed</p>
+      <h2 id="co-done">You’re booked</h2>
+      <p class="code">Confirmation code <strong data-code></strong></p>
+      <p data-done-stay></p>
+      <ul>
+        <li>A confirmation email is on its way to <strong data-done-email></strong>.</li>
+        <li data-done-protect></li>
+        <li>Check-in details arrive before your stay. Questions? Email <a href={`mailto:${site.publicEmail}`}>{site.publicEmail}</a>.</li>
+      </ul>
+      <a class="btn btn-outline" href="/">Back to Premier 1 Rentals</a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .checkout { max-width: 1120px; }
+  .back { font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; }
+  .back:hover { color: var(--black); }
+  h1 { margin: .6rem 0 2rem; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .pay { display: grid; gap: 2.4rem; }
+  .pay section, .pay fieldset { display: grid; gap: .9rem; }
+  .pay fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .pay legend { padding: 0; margin-bottom: .2rem; }
+  h2 { font-size: var(--step-1); margin: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .opt { text-transform: none; letter-spacing: 0; color: var(--ink-muted); }
+  .help { margin: 0; color: var(--ink-muted); font-size: var(--step--1); }
+  .option { display: flex; gap: .8rem; align-items: flex-start; padding: 1rem 1.1rem; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: var(--step--1); line-height: 1.5; }
+  .option:has(input:checked) { border-color: var(--black); box-shadow: inset 0 0 0 1px var(--black); }
+  .option input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--black); flex: none; }
+  .option strong { display: block; font-size: var(--step-0); margin-bottom: .15rem; }
+  .card { min-height: 44px; }
+  .agree { border-top: 1px solid var(--line); padding-top: 1.6rem; }
+  .submit { width: 100%; min-height: 52px; }
+  .summary { position: sticky; top: calc(var(--header-h) + 1.5rem); background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--accent-1); box-shadow: 0 24px 60px rgba(0,0,0,.08); }
+  .photo { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--sand); }
+  .sum-body { padding: 1.6rem; display: grid; gap: 1rem; }
+  .sum-body .eyebrow { margin: 0; }
+  .stay { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; margin: 0; font-size: var(--step--1); }
+  .stay dt { color: var(--ink-muted); }
+  .stay dd { margin: 0; text-align: right; }
+  .change { font-size: var(--step--1); justify-self: start; }
+  .quote { font-size: var(--step--1); border-top: 1px solid var(--line); padding-top: 1rem; }
+  .quote :global(.hint) { color: var(--ink-muted); margin: 0 0 .7rem; }
+  .quote :global(dl) { display: grid; grid-template-columns: 1fr auto; gap: .45rem 1rem; margin: 0; }
+  .quote :global(dt) { color: var(--ink-muted); }
+  .quote :global(dd) { margin: 0; text-align: right; }
+  .quote :global(.total) { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .3rem; font-weight: 600; color: var(--black); font-size: var(--step-0); }
+  .quote :global(.err) { color: #9B2C1F; margin: 0; }
+  .promo { display: grid; gap: .4rem; font-size: var(--step--1); }
+  .promo label { letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--ink-muted); }
+  .promo-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+  .promo-row input { text-transform: uppercase; min-height: 44px; padding: .5em .8em; border: 1px solid var(--line); font: inherit; }
+  .promo-row .btn { min-height: 44px; padding: .5em 1.1em; }
+  .promo-msg { margin: 0; color: var(--ink-muted); }
+  :global(.promo-msg.bad) { color: #9B2C1F; }
+  .done { max-width: 640px; display: grid; gap: 1rem; outline: none; }
+  .done h2 { font-size: var(--step-3); }
+  .done .code { font-size: var(--step-1); margin: 0; }
+  .done .code strong { font-family: var(--font-display); letter-spacing: .06em; }
+  .done ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+  .done .btn { justify-self: start; margin-top: 1rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .summary { position: static; order: -1; }
+  }
+  @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { initCheckout } from '../scripts/checkout-dom';
+  const el = document.querySelector<HTMLElement>('[data-checkout]');
+  if (el) initCheckout(el);
+</script>
