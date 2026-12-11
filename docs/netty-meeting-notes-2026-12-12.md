@@ -113,3 +113,18 @@ Collected from the WhatsApp chat during the meeting. The AI notetaker summary wi
 - **Placeholder reviews for Big Bear:** not added. Invented reviews presented as real break the FTC's 2024 rule on fake reviews (fines per violation) and Airbnb's rules. Instead: show no reviews on the Summit page until real ones come in, or label it "New listing".
 - **Superhost badge:** waiting to confirm Netty currently holds Superhost status. Airbnb's brand rules may also limit using its badge off Airbnb; plain text like "Superhost on Airbnb" is safer.
 - **Instant booking, hold-or-insurance choice, promo codes:** built 12 Dec, but switched off until the Stripe publishable key is added (launch guide 1.7–1.8). Jenine chose instant booking for all three homes, with a box where guests confirm they meet the home's rules (25+ at the Palm Diamond). Until then, and for any home without an active Stripe processor in Guesty, the site keeps "Request to book".
+
+## Status at end of 12 Dec
+**Live on the preview:** real Guesty photos (178); live prices and availability from Guesty; separate checkout page (`/checkout`); real Turnstile spam check; Palm Diamond shows 2 baths, as in Guesty.
+
+**Guesty:** the website connection ("premier1rentals.com website") exists and is set to *Requests to book*. Test request GY-ejsG8SDE (Palm Diamond, 8–10 Jun 2027) was received and then declined.
+
+**Waiting on Netty before instant booking goes live:**
+1. **Stripe publishable key** (`pk_live_…`, safe to share). Guesty already shows Stripe as active.
+2. **Trip-insurance provider** (name and link), for the "buy insurance instead" option.
+3. **Promo codes** she wants. They're created in Guesty (Revenue management → Coupons, letters and numbers only); the checkout page already accepts them.
+4. **OK to switch the Guesty connection to Instant booking**, done at the same time as adding the Stripe key.
+
+**Open item:** a second test request (after the real Turnstile keys) showed "received" but wasn't found in the Guesty inbox. Confirm which message the site showed, and check Guesty reservations with filters off, before launch.
+
+**Still needed for launch:** Web3Forms key (without it, requests that can't reach Guesty are lost instead of emailed); remove `SKIP_LAUNCH_CHECK`; domain at GoDaddy.
