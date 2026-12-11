@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { site } from '../config/site';
 const updated = 'December 2026';
+const instantOn = !!site.stripePublishableKey;
 ---
 <Base title="Booking terms" description="How booking requests, payment, cancellations and house rules work when you book a Premier 1 Rentals home directly.">
   <article class="section container prose">
@@ -13,19 +14,28 @@ const updated = 'December 2026';
     <p>These terms apply when you request and book a stay at a Premier 1 Rentals home through {site.domain}. Bookings made on Airbnb, Vrbo or other platforms follow that platform’s terms instead.</p>
 
     <h2>How booking works</h2>
+    {instantOn ? (
+    <ol>
+      <li><strong>Choose your dates.</strong> The calendar shows open dates, and the total (including fees, taxes and any promo code) is shown before you book.</li>
+      <li><strong>Book and pay.</strong> Your card is charged the total when you book, and your stay is confirmed straight away. You’ll receive a confirmation code by email.</li>
+      <li><strong>Damage protection.</strong> When you book, you choose a $500 security hold or trip insurance (see Damage below).</li>
+      <li><strong>Before you arrive.</strong> Check-in details, including the address and access instructions, are sent before arrival.</li>
+    </ol>
+    ) : (
     <ol>
       <li><strong>Request.</strong> Choose your dates and send a booking request. Nothing is charged at this stage, and your dates are not reserved yet.</li>
       <li><strong>Approval.</strong> We review your request, usually within one business day, and reply by email.</li>
       <li><strong>Payment.</strong> Once approved, you’ll receive a secure payment link. Your stay is confirmed only when payment is received.</li>
       <li><strong>Before you arrive.</strong> Check-in details, including the address and access instructions, are sent before arrival.</li>
     </ol>
-    <p>We may decline a request, for example if the dates are no longer available or the stay doesn’t fit the home.</p>
+    )}
+    {!instantOn && <p>We may decline a request, for example if the dates are no longer available or the stay doesn’t fit the home.</p>}
 
     <h2>Prices and payment</h2>
-    <p>Prices shown on this site come from our booking system and include the nightly rate, cleaning fee and applicable taxes. The total in your payment link is the amount due. Payments are processed securely by our payment provider; we never see or store your full card number.</p>
+    <p>Prices shown on this site come from our booking system and include the nightly rate, cleaning fee and applicable taxes. The total shown before you book (or in your payment link) is the amount due. Payments are processed securely by our payment provider; we never see or store your full card number.</p>
 
     <h2>Cancellations</h2>
-    <p>Each home has its own cancellation policy, shown on the home’s page and confirmed in your payment link before you pay. [CONFIRM WITH NETTY: refund timing.]</p>
+    <p>Each home has its own cancellation policy, shown on the home’s page and shown again before you pay. [CONFIRM WITH NETTY: refund timing.]</p>
 
     <h2>Guests and house rules</h2>
     <ul>

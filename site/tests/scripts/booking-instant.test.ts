@@ -1,0 +1,63 @@
+import { describe, it, expect, vi } from 'vitest';
+import { createBookingController } from '../../src/scripts/booking-panel';
+
+const res = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s });
+const input = {
+  checkIn: '2099-12-20', checkOut: '2099-12-23', guests: 4, firstName: 'Ana', lastName: 'Lee',
+  email: 'ana@example.com', phone: '7605551234', message: '', smsConsent: false, termsAccepted: true, turnstileToken: 'tok',
+  ccToken: 'pm_1', protection: 'insurance' as const, rulesAccepted: true, expectedTotal: 1245, coupon: 'WELCOME10',
+};
+const make = (fetchFn: ReturnType<typeof vi.fn>, sendEmail = vi.fn(async () => true)) => ({
+  sendEmail,
+  ctl: createBookingController({ fetchFn, sendEmail, listingId: 'L1', propertyName: 'The Palm Diamond', maxGuests: 10, publicEmail: 'hello@example.com' }),
+});
+
+describe('instant booking controller', () => {
+  it('books, confirms with the code, and emails the host the protection choice', async () => {
+    const fetchFn = vi.fn(async () => res({ status: 'confirmed', reservationId: 'R9', confirmationCode: 'ABC123' }));
+    const { ctl, sendEmail } = make(fetchFn);
+    const r = await ctl.book(input);
+    expect(String(fetchFn.mock.calls[0][0])).toBe('/api/book');
+    expect(r.status).toBe('booked');
+    expect(r.message).toContain('ABC123');
+    const [payload, opts] = sendEmail.mock.calls[0] as unknown as [Record<string, string>, { subject: string }];
+    expect(opts.subject).toBe('New booking — The Palm Diamond — 2099-12-20 to 2099-12-23');
+    expect(payload['Damage protection']).toMatch(/insurance/i);
+    expect(payload['Promo code']).toBe('WELCOME10');
+  });
+  it('sends one booking when triggered twice at once', async () => {
+    const fetchFn = vi.fn(async () => res({ status: 'confirmed', reservationId: 'R9', confirmationCode: 'ABC123' }));
+    const { ctl } = make(fetchFn);
+    await Promise.all([ctl.book(input), ctl.book(input)]);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+  it('returns the new price when it changed, without emailing', async () => {
+    const { ctl, sendEmail } = make(vi.fn(async () => res({ code: 'PRICE_CHANGED', summary: { total: '$1,300', lines: [], perNightLabel: '' }, quote: { total: 1300 } }, 409)));
+    const r = await ctl.book(input);
+    expect(r.status).toBe('price-changed');
+    expect(r.summary?.total).toBe('$1,300');
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+  it('shows the card problem so the guest can try another card', async () => {
+    const { ctl } = make(vi.fn(async () => res({ code: 'PAYMENT', message: 'Your card was declined.' }, 402)));
+    const r = await ctl.book(input);
+    expect(r).toMatchObject({ status: 'error', message: 'Your card was declined.' });
+  });
+  it('on an outage tells the guest not to retry and alerts the host', async () => {
+    const { ctl, sendEmail } = make(vi.fn(async () => res({ code: 'UNAVAILABLE', uncertain: true }, 503)));
+    const r = await ctl.book(input);
+    expect(r.status).toBe('uncertain');
+    expect(r.message).toMatch(/don.t try again/i);
+    const [, opts] = sendEmail.mock.calls[0] as unknown as [unknown, { subject: string }];
+    expect(opts.subject).toMatch(/^ACTION NEEDED/);
+  });
+  it('sends the promo code with quote requests', async () => {
+    const fetchFn = vi.fn(async () => res({ quote: {}, summary: {} }));
+    await make(fetchFn).ctl.requestQuote('2099-12-20', '2099-12-23', 4, 'WELCOME10');
+    expect(JSON.parse(String((fetchFn.mock.calls[0] as unknown as [string, RequestInit])[1].body)).coupon).toBe('WELCOME10');
+  });
+  it('checks whether card payment is ready, defaulting to not ready on failure', async () => {
+    expect(await make(vi.fn(async () => res({ ready: true }))).ctl.paymentReady()).toBe(true);
+    expect(await make(vi.fn(async () => { throw new TypeError('net'); })).ctl.paymentReady()).toBe(false);
+  });
+});

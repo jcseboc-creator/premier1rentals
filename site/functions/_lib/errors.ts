@@ -8,6 +8,9 @@ const OUTAGE = new Set(['UNAVAILABLE', 'RATE_LIMIT', 'AUTH', 'UNKNOWN', 'BAD_REQ
 
 /** Recognised guest-fixable rejections → 422; outages → 503 with fallback flag. */
 export function guestyErrorResponse(err: unknown): Response {
+  if (err instanceof GuestyError && err.code === 'PAYMENT') {
+    return json({ code: err.code, message: err.guestMessage }, 402);
+  }
   if (err instanceof GuestyError && !OUTAGE.has(err.code)) {
     return json({ code: err.code, message: err.guestMessage }, 422);
   }

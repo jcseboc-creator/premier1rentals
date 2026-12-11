@@ -20,6 +20,14 @@ export interface SiteConfig {
   mailchimpFormAction: string | null;
   /** Cloudflare Web Analytics token; beacon omitted while null. */
   cfAnalyticsToken: string | null;
+  /**
+   * Stripe *publishable* key (pk_live_…) of the Stripe account connected to Guesty. Public by design:
+   * it can only create card tokens, never charge. null = card payment off, the site takes requests instead.
+   * For local testing set PUBLIC_STRIPE_PUBLISHABLE_KEY to a pk_test_… key instead of editing this.
+   */
+  stripePublishableKey: string | null;
+  /** Trip-insurance partner offered instead of the $500 hold. null until Netty picks one. */
+  insurance: { name: string; url: string } | null;
 }
 
 export const site: SiteConfig = {
@@ -36,4 +44,6 @@ export const site: SiteConfig = {
   turnstileSiteKey: '1x00000000000000000000AA',
   mailchimpFormAction: null,
   cfAnalyticsToken: null,
+  stripePublishableKey: (import.meta.env?.PUBLIC_STRIPE_PUBLISHABLE_KEY as string | undefined) || null,
+  insurance: null,
 };

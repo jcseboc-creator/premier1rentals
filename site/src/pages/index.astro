@@ -12,10 +12,13 @@ import { loadHomes } from '../lib/listings/load';
 import { site } from '../config/site';
 
 const homes = await loadHomes();
+const instantOn = !!site.stripePublishableKey;
 const reasons = [
   { title: 'Our best rate, always', body: 'No booking-platform service fees. The price you see is set by us, for you.' },
   { title: 'Talk to your host', body: 'Questions before you book or during your stay go straight to our team — not a call center.' },
-  { title: 'Request first, pay after', body: 'Send a request, we confirm your dates personally, then you pay through a secure link.' },
+  instantOn
+    ? { title: 'Book in minutes', body: 'See live prices and open dates, then book instantly and pay securely by card.' }
+    : { title: 'Request first, pay after', body: 'Send a request, we confirm your dates personally, then you pay through a secure link.' },
 ];
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: `https://${site.domain}`,

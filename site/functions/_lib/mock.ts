@@ -36,15 +36,27 @@ export const mockGuestyFetch: typeof fetch = async (input, init) => {
     const nights = nightsBetween(b.checkInDateLocalized, b.checkOutDateLocalized);
     if (nights < 2) return res({ error: { code: 'VALIDATION_ERROR', message: 'Minimum nights is 2' } }, 400);
     const fare = nights * 395;
+    // Mock promo code: WELCOME10 takes 10% off the fare.
+    const coupon = String(b.coupons ?? '').toUpperCase();
+    const discount = coupon === 'WELCOME10' ? -Math.round(fare * 0.1) : 0;
     return res({
       _id: `mockq-${Date.now()}`,
+      coupons: discount ? [{ code: 'WELCOME10', type: 'percentage', adjustment: -10 }] : [],
       rates: { ratePlans: [{ ratePlan: {
         _id: 'mock-rp', days: Array.from({ length: nights }, (_, i) => ({ date: addDays(b.checkInDateLocalized, i), price: 395 })),
         money: { currency: 'USD', invoiceItems: [
-          { title: 'Accommodation fare', amount: fare }, { title: 'Cleaning fee', amount: 175 }, { title: 'Taxes', amount: Math.round(fare * 0.12) },
+          { title: 'Accommodation fare', amount: fare },
+          ...(discount ? [{ title: 'Promo code WELCOME10', amount: discount }] : []),
+          { title: 'Cleaning fee', amount: 175 }, { title: 'Taxes', amount: Math.round((fare + discount) * 0.12) },
         ] },
       } }] },
     });
+  }
+  if (/\/payment-provider$/.test(path)) return res({ _id: 'mockp', providerType: 'stripe', providerAccountId: 'acct_mock', status: 'ACTIVE' });
+  if (/\/instant$/.test(path)) {
+    const b = JSON.parse(String(init?.body));
+    if (/declin/.test(String(b.ccToken))) return res({ error: { code: 'PAYMENT_FAILED', message: 'Your card was declined.' } }, 400);
+    return res({ _id: `mockr-${Date.now()}`, status: 'confirmed', platform: 'direct', confirmationCode: 'MOCK123', createdAt: new Date().toISOString(), guestId: 'mockg' });
   }
   if (/\/inquiry$/.test(path)) return res({ _id: `mockr-${Date.now()}`, status: 'reserved', platform: 'direct' });
   return res({ error: { message: 'mock: not found' } }, 404);

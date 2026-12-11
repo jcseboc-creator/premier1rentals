@@ -6,7 +6,9 @@ import {
   type GuestyEnv,
   type GuestyErrorCode,
   type InquiryResult,
+  type InstantResult,
   type Listing,
+  type PaymentProvider,
   type Quote,
 } from './types';
 import { guestMessageFor } from '../booking/messages';
@@ -26,6 +28,7 @@ function mapError(status: number, message: string): GuestyErrorCode {
   if (status === 429) return 'RATE_LIMIT';
   if (status === 0 || status >= 500) return 'UNAVAILABLE';
   if (/min(imum)?[\s_-]*(of\s*)?nights?|minNights/i.test(message)) return 'MIN_NIGHTS';
+  if (/card|declin|insufficient funds|cvc|payment (failed|declined)|PAYMENT_FAILED/i.test(message)) return 'PAYMENT';
   if (/not available|unavailable|availability|already (booked|reserved)/i.test(message)) return 'DATES_TAKEN';
   if (/occupan|accommodat|too many guests|(guests?|guestsCount).{0,40}(exceed|max)|max(imum)?.{0,20}guests/i.test(message)) return 'TOO_MANY_GUESTS';
   if (status >= 400 && status < 500) return 'BAD_REQUEST';
@@ -134,6 +137,7 @@ export async function getCalendar(
 
 interface RawQuote {
   _id: string;
+  coupons?: { code?: string }[];
   rates: {
     ratePlans: {
       ratePlan: {
@@ -151,9 +155,10 @@ interface RawQuote {
 
 export async function createQuote(
   env: GuestyEnv,
-  input: { listingId: string; checkIn: string; checkOut: string; guests: number },
+  input: { listingId: string; checkIn: string; checkOut: string; guests: number; coupon?: string },
   fetchFn: FetchFn = fetch,
 ): Promise<Quote> {
+  const coupon = input.coupon?.trim().toUpperCase() || undefined;
   const raw = await call<RawQuote>(env, '/reservations/quotes', {
     method: 'POST',
     body: JSON.stringify({
@@ -161,6 +166,7 @@ export async function createQuote(
       checkInDateLocalized: input.checkIn,
       checkOutDateLocalized: input.checkOut,
       guestsCount: input.guests,
+      ...(coupon ? { coupons: coupon } : {}),
     }),
   }, fetchFn);
 
@@ -178,23 +184,45 @@ export async function createQuote(
     currency: plan.money.currency,
     lines,
     total: Math.round(total * 100) / 100,
+    ...(coupon ? { coupon: { code: coupon, applied: (raw.coupons ?? []).some((c) => c.code?.toUpperCase() === coupon) } } : {}),
   };
+}
+
+const acceptedPolicy = () => {
+  const now = new Date().toISOString();
+  return {
+    termsAndConditions: { isAccepted: true, dateOfAcceptance: now },
+    privacy: { isAccepted: true, dateOfAcceptance: now, version: 1 },
+  };
+};
+
+/** Instant booking: Guesty charges the card (a Stripe pm_… token, single use) and confirms the reservation. */
+export async function createInstantReservation(
+  env: GuestyEnv, quote: Quote, guest: GuestDetails, ccToken: string, fetchFn: FetchFn = fetch,
+): Promise<InstantResult> {
+  const res = await call<{ _id: string; status: string; confirmationCode: string }>(
+    env, `/reservations/quotes/${encodeURIComponent(quote.id)}/instant`,
+    { method: 'POST', body: JSON.stringify({ ratePlanId: quote.ratePlanId, ccToken, guest, policy: acceptedPolicy() }) },
+    fetchFn,
+  );
+  return { reservationId: res._id, confirmationCode: res.confirmationCode, status: res.status };
+}
+
+/* ---------- Payments ---------- */
+
+export async function getPaymentProvider(env: GuestyEnv, listingId: string, fetchFn: FetchFn = fetch): Promise<PaymentProvider> {
+  const r = await call<{ providerType?: string; providerAccountId?: string; status?: string }>(
+    env, `/listings/${encodeURIComponent(listingId)}/payment-provider`, { method: 'GET' }, fetchFn,
+  );
+  return { type: r.providerType ?? '', ...(r.providerAccountId ? { accountId: r.providerAccountId } : {}), active: r.status === 'ACTIVE' };
 }
 
 export async function createInquiry(
   env: GuestyEnv, quote: Quote, guest: GuestDetails, fetchFn: FetchFn = fetch,
 ): Promise<InquiryResult> {
-  const now = new Date().toISOString();
   const res = await call<{ _id: string; status: string }>(env, `/reservations/quotes/${encodeURIComponent(quote.id)}/inquiry`, {
     method: 'POST',
-    body: JSON.stringify({
-      ratePlanId: quote.ratePlanId,
-      guest,
-      policy: {
-        termsAndConditions: { isAccepted: true, dateOfAcceptance: now },
-        privacy: { isAccepted: true, dateOfAcceptance: now, version: 1 },
-      },
-    }),
+    body: JSON.stringify({ ratePlanId: quote.ratePlanId, guest, policy: acceptedPolicy() }),
   }, fetchFn);
   return { reservationId: res._id, status: res.status };
 }

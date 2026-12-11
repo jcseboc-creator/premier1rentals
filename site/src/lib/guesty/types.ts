@@ -13,6 +13,7 @@ export type GuestyErrorCode =
   | 'MIN_NIGHTS'
   | 'TOO_MANY_GUESTS'
   | 'DATES_TAKEN'
+  | 'PAYMENT'
   | 'BAD_REQUEST'
   | 'UNKNOWN';
 
@@ -62,6 +63,8 @@ export interface Quote {
   currency: string;
   lines: { label: string; amount: number }[];
   total: number;
+  /** Present when the guest entered a promo code; applied is false when Guesty didn't accept it. */
+  coupon?: { code: string; applied: boolean };
 }
 
 export interface GuestDetails {
@@ -74,4 +77,16 @@ export interface GuestDetails {
 export interface InquiryResult {
   reservationId: string;
   status: string;
+}
+
+export interface InstantResult {
+  reservationId: string;
+  confirmationCode: string;
+  status: string;
+}
+
+export interface PaymentProvider {
+  type: string;
+  accountId?: string;
+  active: boolean;
 }

@@ -20,6 +20,8 @@ export function guestMessageFor(
       return detail.maxGuests
         ? `This home welcomes up to ${detail.maxGuests} guests. Please adjust your guest count.`
         : 'This home cannot host that many guests. Please adjust your guest count.';
+    case 'PAYMENT':
+      return 'Your card couldn’t be charged. Please check the details or try a different card. You have not been booked.';
     case 'BAD_REQUEST':
       return "We couldn't price those dates. Please check your dates and guest count and try again.";
     case 'RATE_LIMIT':
@@ -30,3 +32,8 @@ export function guestMessageFor(
       return "We're having trouble reaching our live calendar right now. You can still send your request and we'll confirm availability personally.";
   }
 }
+
+export const bookedMessage = (code: string) =>
+  `You’re booked! Your confirmation code is ${code}. A confirmation email is on its way.`;
+export const BOOKING_UNCERTAIN =
+  'We couldn’t confirm your booking just now. Please don’t try again yet, so you aren’t charged twice: we’ll check and email you shortly.';

@@ -112,4 +112,4 @@ Collected from the WhatsApp chat during the meeting. The AI notetaker summary wi
 ## Not done, and why
 - **Placeholder reviews for Big Bear:** not added. Invented reviews presented as real break the FTC's 2024 rule on fake reviews (fines per violation) and Airbnb's rules. Instead: show no reviews on the Summit page until real ones come in, or label it "New listing".
 - **Superhost badge:** waiting to confirm Netty currently holds Superhost status. Airbnb's brand rules may also limit using its badge off Airbnb; plain text like "Superhost on Airbnb" is safer.
-- **Instant booking, hold-or-insurance choice, promo codes:** a bigger change to how booking works (see the decision needed below).
+- **Instant booking, hold-or-insurance choice, promo codes:** built 12 Dec, but switched off until the Stripe publishable key is added (launch guide 1.7–1.8). Jenine chose instant booking for all three homes, with a box where guests confirm they meet the home's rules (25+ at the Palm Diamond). Until then, and for any home without an active Stripe processor in Guesty, the site keeps "Request to book".

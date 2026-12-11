@@ -56,3 +56,35 @@ export function validateRequest(body: unknown, ctx: { maxGuests: number; today: 
   if (!v.turnstileToken) e.turnstileToken = 'Please complete the security check.';
   return Object.keys(e).length ? { ok: false, errors: e } : { ok: true, value: v };
 }
+
+export type Protection = 'hold' | 'insurance';
+
+export interface BookInput extends RequestInput {
+  ccToken: string;
+  protection: Protection;
+  rulesAccepted: boolean;
+  expectedTotal: number;
+  coupon?: string;
+}
+
+/** Promo codes: Guesty only redeems letters and numbers. */
+export const normalizeCoupon = (v: unknown) => str(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 30) || undefined;
+
+export function validateBooking(body: unknown, ctx: { maxGuests: number; today: string }): Validation<BookInput> {
+  const base = validateRequest(body, ctx);
+  const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  const extra = {
+    ccToken: str(b.ccToken),
+    protection: b.protection as Protection,
+    rulesAccepted: b.rulesAccepted === true,
+    expectedTotal: Number(b.expectedTotal),
+    coupon: normalizeCoupon(b.coupon),
+  };
+  const e: Record<string, string> = base.ok ? {} : { ...base.errors };
+  if (!/^pm_[A-Za-z0-9_]+$/.test(extra.ccToken)) e.ccToken = 'Enter your card details.';
+  if (extra.protection !== 'hold' && extra.protection !== 'insurance') e.protection = 'Choose a damage protection option.';
+  if (!extra.rulesAccepted) e.rulesAccepted = 'Please confirm you meet the home’s requirements and house rules.';
+  if (!Number.isFinite(extra.expectedTotal) || extra.expectedTotal <= 0) e.expectedTotal = 'Choose your dates again to see the total.';
+  if (Object.keys(e).length || !base.ok) return { ok: false, errors: e };
+  return { ok: true, value: { ...base.value, ...extra } };
+}

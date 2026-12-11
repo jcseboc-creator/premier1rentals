@@ -1,7 +1,7 @@
-import type { RequestInput } from '../lib/booking/validate';
+import type { BookInput, RequestInput } from '../lib/booking/validate';
 import type { PriceSummary } from '../lib/booking/price';
 import type { Quote } from '../lib/guesty/types';
-import { FALLBACK_RECEIVED, REQUEST_RECEIVED } from '../lib/booking/messages';
+import { BOOKING_UNCERTAIN, FALLBACK_RECEIVED, REQUEST_RECEIVED, bookedMessage } from '../lib/booking/messages';
 import type { sendWeb3Forms } from './forms';
 
 export type SubmitInput = Omit<RequestInput, 'listingId'>;
@@ -10,6 +10,20 @@ export interface SubmitResult {
   message: string;
   fieldErrors?: Record<string, string>;
 }
+
+export type BookingInput = Omit<BookInput, 'listingId'>;
+export interface BookResult {
+  status: 'booked' | 'price-changed' | 'uncertain' | 'error';
+  message: string;
+  fieldErrors?: Record<string, string>;
+  summary?: PriceSummary;
+  quote?: Quote;
+}
+
+const PROTECTION_LABEL = {
+  hold: '$500 security hold on the card (released 48 hours after check-out)',
+  insurance: 'Trip insurance instead of the hold: send the guest the insurance details',
+} as const;
 
 interface Deps {
   fetchFn: typeof fetch;
@@ -22,10 +36,12 @@ interface Deps {
 }
 
 const LIVE_PRICING_DOWN = 'We couldn’t load live prices just now. You can still send your request below, and we’ll confirm availability and the total personally.';
-const readJson = async (res: Response) => { try { return await res.json(); } catch { return {}; } };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- server JSON, read defensively below
+const readJson = async (res: Response): Promise<any> => { try { return await res.json(); } catch { return {}; } };
 
 export function createBookingController(d: Deps) {
   let inflight: Promise<SubmitResult> | null = null;
+  let bookInflight: Promise<BookResult> | null = null;
 
   const emailPayload = (i: SubmitInput, extra: Record<string, string>) => ({
     Home: d.propertyName,
@@ -76,7 +92,60 @@ export function createBookingController(d: Deps) {
     return { status: 'error', message: body.message ?? 'Something went wrong. Please try again.' };
   }
 
+  async function doBook(i: BookingInput): Promise<BookResult> {
+    let res: Response | null = null;
+    try {
+      res = await d.fetchFn('/api/book', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...i, listingId: d.listingId }),
+      });
+    } catch { res = null; }
+    const body = res ? await readJson(res) : {};
+    const extra = {
+      'Damage protection': PROTECTION_LABEL[i.protection],
+      'Promo code': i.coupon || '—',
+    };
+    const send = (subject: string, more: Record<string, string>) =>
+      d.sendEmail(emailPayload(i, { ...extra, ...more }), { accessKey: d.accessKey ?? '', subject });
+
+    if (res?.ok) {
+      await send(`New booking — ${d.propertyName} — ${i.checkIn} to ${i.checkOut}`, {
+        'Confirmation code': body.confirmationCode ?? '',
+        'Guesty reservation': body.reservationId ?? '',
+        Status: 'Confirmed and paid in Guesty',
+      });
+      return { status: 'booked', message: bookedMessage(body.confirmationCode ?? '') };
+    }
+    if (res?.status === 409 && body.code === 'PRICE_CHANGED') {
+      return { status: 'price-changed', message: body.message ?? 'The price has changed.', summary: body.summary, quote: body.quote };
+    }
+    if (res?.status === 400 && body.errors) {
+      return { status: 'error', message: 'Please check the highlighted fields.', fieldErrors: body.errors };
+    }
+    if (res && res.status < 500 && !body.uncertain) {
+      return { status: 'error', message: body.message ?? 'Something went wrong. Please try again.' };
+    }
+    await send(`ACTION NEEDED: booking may have failed — ${d.propertyName} — ${i.checkIn} to ${i.checkOut}`, {
+      Status: 'The site could not confirm this booking. Check Guesty for a reservation for this guest before contacting them; they were told not to retry.',
+    });
+    return { status: 'uncertain', message: BOOKING_UNCERTAIN };
+  }
+
   return {
+    /** True only when this home has an active Stripe processor in Guesty. */
+    async paymentReady(): Promise<boolean> {
+      try {
+        const res = await d.fetchFn(`/api/payment?listingId=${encodeURIComponent(d.listingId)}`);
+        return res.ok && ((await res.json()) as { ready?: boolean }).ready === true;
+      } catch { return false; }
+    },
+
+    book(i: BookingInput): Promise<BookResult> {
+      if (!bookInflight) bookInflight = doBook(i).finally(() => { bookInflight = null; });
+      return bookInflight;
+    },
+
     async loadAvailability(from: string, to: string): Promise<string[]> {
       try {
         const res = await d.fetchFn(`/api/availability?listingId=${encodeURIComponent(d.listingId)}&from=${from}&to=${to}`);
@@ -86,12 +155,12 @@ export function createBookingController(d: Deps) {
     },
 
     /** canRequest: live pricing is down, but the guest can still send a request (it falls back to email). */
-    async requestQuote(checkIn: string, checkOut: string, guests: number): Promise<{ quote: Quote; summary: PriceSummary } | { error: string; canRequest?: true }> {
+    async requestQuote(checkIn: string, checkOut: string, guests: number, coupon?: string): Promise<{ quote: Quote; summary: PriceSummary } | { error: string; canRequest?: true }> {
       try {
         const res = await d.fetchFn('/api/quote', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ listingId: d.listingId, checkIn, checkOut, guests }),
+          body: JSON.stringify({ listingId: d.listingId, checkIn, checkOut, guests, ...(coupon ? { coupon } : {}) }),
         });
         const body = await readJson(res);
         if (res.ok) return body;

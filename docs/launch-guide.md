@@ -14,7 +14,8 @@ Plan on about **3–4 hours** spread over a few days. Part 1 needs Netty or her 
 | Turnstile **site** key (starts `0x4…`) | Turnstile **secret** key |
 | Guesty listing IDs | The deploy-hook URL |
 | KV namespace ID | Any password or one-time code |
-| Cloudflare Web Analytics token | |
+| Cloudflare Web Analytics token | Stripe **secret** key (`sk_live_…`) |
+| Stripe **publishable** key (`pk_live_…`) | |
 | The GitHub repository link | |
 
 The ❌ items go **straight into the Cloudflare dashboard** (Part 4), never into chat, email or the project files.
@@ -27,7 +28,7 @@ The ❌ items go **straight into the Cloudflare dashboard** (Part 4), never into
 1. In Guesty, go to **Growth → Distribution → Booking Engine API**.
 2. Click **Create a new API key** (it may say "New instance").
 3. Name it `premier1rentals.com website`.
-4. **Booking type:** choose **Request to book (inquiry)**. *This is what makes requests wait for Netty's approval.*
+4. **Booking type:** choose **Instant booking**. *Decided 12 Dec 2026: guests book and pay straight away. The type must match what the site does, or Guesty refuses the booking: make this change on the same day Claude adds the Stripe key (1.8). In between, requests still reach Netty, by email instead of in Guesty.*
 5. **Listings:** tick all three homes.
 6. Save. Guesty shows a **Client ID** and **Client Secret**.
 7. Keep that browser tab open (or copy both into a password manager). You'll paste them into Cloudflare in Part 4. **Don't paste them anywhere else.**
@@ -54,6 +55,18 @@ Guesty activates a new booking engine only after one reservation goes through it
 **1.6 Guest messages (can wait until Netty is back)**
 - Netty reads and approves the wording in [guest-messages.md](guest-messages.md).
 - Then, in a session with Claude, set up messages 1, 2, 3 and 7 in **Automations → Message automation**, scoped to the **direct/booking engine** channel only. Claude asks before every change in Guesty.
+
+**1.7 Instant booking extras (from the 12 Dec meeting)**
+1. **Check-in / check-out:** set 3:00 PM and 10:00 AM on all three listings (the site reads them from Guesty).
+2. **$500 security hold:** in Guesty's security deposit / authorization hold settings, add a $500 hold for direct bookings, released 2 days (48 hours) after check-out. Card holds expire after 5–7 days, so for longer stays also turn on Guesty's **Security Deposit Extender**. When a guest picks **trip insurance** instead, the booking email says so: cancel the hold for that reservation in Guesty.
+3. **Promo codes:** create them in **Revenue Management → Coupons** (letters and numbers only, e.g. `WELCOME10`). Codes made in the old Booking Engine API coupon settings don't work any more.
+4. **Trip insurance:** once Netty picks a provider, send Claude its name and web link. The site already offers the choice; it just names the partner.
+
+**1.8 Stripe publishable key (safe to share)**
+1. Sign in to the Stripe account that's connected to Guesty: **Developers → API keys**.
+2. Copy the **Publishable key** (starts with `pk_live_`). This one is public by design: it can only tokenize cards, never charge them. It's safe to send to Claude.
+3. **Never** copy the **Secret key** (`sk_live_…`) anywhere.
+4. Claude adds it to the site; "Book now" switches on for every home whose Stripe processor is active in Guesty (1.3). Homes without one keep "Request to book".
 
 ---
 

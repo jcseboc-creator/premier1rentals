@@ -6,7 +6,12 @@ interface Props { home: Home }
 const { home } = Astro.props;
 const maxGuests = Math.min(home.accommodates || home.brand.maxGuests, home.brand.maxGuests);
 const from = home.basePrice ? `${formatMoney(home.basePrice, home.currency ?? 'USD')}` : null;
+const minAge = home.brand.minAge;
+const rulesText = minAge
+  ? `I’m ${minAge} or older, I’ll be staying at the home, and I agree to its house rules.`
+  : 'I’ll be staying at the home and I agree to its house rules.';
 const cfg = {
+  stripeKey: site.stripePublishableKey,
   listingId: home.brand.guestyListingId,
   propertyName: home.brand.name,
   maxGuests,
@@ -37,6 +42,15 @@ const cfg = {
     <p class="hint">Choose your dates to see the total.</p>
   </div>
 
+  <div class="promo" data-promo hidden>
+    <label for="bk-promo">Promo code</label>
+    <div class="promo-row">
+      <input id="bk-promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" />
+      <button type="button" class="btn btn-outline" data-promo-apply>Apply</button>
+    </div>
+    <p class="promo-msg" data-promo-msg aria-live="polite"></p>
+  </div>
+
   <form class="details" data-details hidden novalidate>
     <h3>Your details</h3>
     <div class="two">
@@ -47,12 +61,26 @@ const cfg = {
     <div class="field"><label for="bk-phone">Mobile phone</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel" required /><p class="field-error" data-err="phone"></p></div>
     <div class="field"><label for="bk-msg">Message for your host <span class="opt">(optional)</span></label><textarea id="bk-msg" name="message" rows="3" placeholder="Who’s coming, the occasion, arrival time…"></textarea></div>
     <label class="check"><input type="checkbox" name="smsConsent" /> <span>Text me updates about my stay. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+    <fieldset class="protect" data-instant hidden>
+      <legend>Damage protection <span class="opt">(choose one)</span></legend>
+      <label class="check"><input type="radio" name="protection" value="hold" /> <span><strong>$500 security hold.</strong> A temporary hold on your card, not a charge. It’s released automatically 48 hours after check-out.</span></label>
+      <label class="check"><input type="radio" name="protection" value="insurance" /> <span><strong>Trip insurance instead.</strong> {site.insurance ? <>Buy damage protection from <a href={site.insurance.url} target="_blank" rel="noopener">{site.insurance.name}</a>; we’ll email you the details.</> : <>We’ll email you how to buy damage protection from our insurance partner.</>}</span></label>
+      <p class="field-error" data-err="protection"></p>
+    </fieldset>
+    <label class="check" data-instant hidden><input type="checkbox" name="rulesAccepted" /> <span>{rulesText}</span></label>
+    <p class="field-error" data-err="rulesAccepted" data-instant hidden></p>
+    <div class="field" data-instant hidden>
+      <label id="bk-card-label">Card</label>
+      <div class="card" data-card aria-labelledby="bk-card-label"></div>
+      <p class="field-error" data-err="ccToken"></p>
+    </div>
     <label class="check"><input type="checkbox" name="termsAccepted" required /> <span>I agree to the <a href="/terms" target="_blank">booking terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
     <p class="field-error" data-err="termsAccepted"></p>
     <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light"></div>
     <p class="field-error" data-err="turnstileToken"></p>
     <button class="btn btn-gold submit" type="submit">Request to book</button>
-    <p class="fine">You won’t be charged until your request is approved.</p>
+    <p class="fine" data-request-only>You won’t be charged until your request is approved.</p>
+    <p class="fine" data-instant hidden>Your card is charged the total above when you book. Payments are processed securely by Stripe.</p>
   </form>
 
   <div class="status" data-status role="status" hidden></div>
@@ -84,6 +112,17 @@ const cfg = {
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
   .opt { text-transform: none; letter-spacing: 0; color: var(--ink-muted); }
   .submit { width: 100%; }
+  .promo { display: grid; gap: .4rem; font-size: var(--step--1); }
+  .promo label { font-size: var(--step--1); letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--ink-muted); }
+  .promo-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+  .promo-row input { text-transform: uppercase; }
+  .promo-row .btn { min-height: 44px; padding: .5em 1.1em; }
+  .promo-msg { margin: 0; color: var(--ink-muted); }
+  .promo-msg.bad { color: #9B2C1F; }
+  .protect { border: 0; padding: 0; margin: 0; display: grid; gap: .6rem; }
+  .protect legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
+  .card { min-height: 44px; }
+  [data-instant][hidden], [data-request-only][hidden] { display: none; }
   .fine { font-size: var(--step--1); color: var(--ink-muted); text-align: center; margin: 0; }
   .status:not([hidden]) { display: block; }
   .mobile-bar { display: none; }

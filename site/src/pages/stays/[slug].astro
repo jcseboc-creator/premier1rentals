@@ -24,6 +24,7 @@ const fmtTime = (t?: string) => {
 const cancellation = home.cancellationPolicy ? home.cancellationPolicy.charAt(0).toUpperCase() + home.cancellationPolicy.slice(1) : null;
 const amenitiesShown = home.amenities.slice(0, 12);
 const amenitiesMore = home.amenities.slice(12);
+const instantOn = !!site.stripePublishableKey;
 const reviews = testimonials.filter((t) => t.home === b.slug);
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.city}, ${b.region}`)}`;
 const jsonLd = {
@@ -90,7 +91,9 @@ const jsonLd = {
           {b.poolSpa && <><dt>Pool &amp; spa</dt><dd>{b.poolSpa}</dd></>}
           {b.minAge && <><dt>Age</dt><dd>The guest who books must be {b.minAge} or older.</dd></>}
           {cancellation && <><dt>Cancellation</dt><dd>{cancellation} policy — full terms are shown before you pay. <a href="/terms">Booking terms</a></dd></>}
-          <dt>Payment</dt><dd>Nothing is charged when you request. Once approved, we send a secure payment link.</dd>
+          <dt>Payment</dt><dd>{instantOn
+            ? <>Your card is charged when you book. For damage protection, choose a $500 security hold (released 48 hours after check-out) or trip insurance.</>
+            : <>Nothing is charged when you request. Once approved, we send a secure payment link.</>}</dd>
         </dl>
         {home.houseRules && (<><h3>House rules</h3><p class="rules">{home.houseRules}</p></>)}
         {b.permit && <p class="permit">{b.permit}</p>}
@@ -111,7 +114,7 @@ const jsonLd = {
 
       <section class="block" aria-labelledby="extras">
         <h2 id="extras" class="h3">Add to your stay</h2>
-        <p>Private chef dining, celebration décor, pool heating, early check-in or late check-out: mention it in your request and we’ll confirm what’s available for this home. <a href="/#add-ons">See all add-ons</a></p>
+        <p>Private chef dining, celebration décor, pool heating, early check-in or late check-out: mention it in your message when you book and we’ll confirm what’s available for this home. <a href="/#add-ons">See all add-ons</a></p>
       </section>
 
       <section class="block" aria-labelledby="where">

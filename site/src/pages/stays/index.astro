@@ -89,7 +89,7 @@ const homes = await loadHomes();
         } else {
           el.dataset.state = 'available';
           price.textContent = `${r.summary.total} total · ${r.summary.perNightLabel}`;
-          status.innerHTML = '<a class="btn btn-gold" href="">Request to book</a>';
+          status.innerHTML = '<a class="btn btn-gold" href="">View &amp; book</a>';
           status.querySelector('a')!.href = el.querySelector<HTMLAnchorElement>('h3 a')!.href;
         }
         el.querySelector('.body')!.append(status);
