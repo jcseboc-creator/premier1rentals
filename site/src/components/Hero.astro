@@ -3,7 +3,8 @@ import type { Home } from '../lib/listings/load';
 interface Props { homes: Home[] }
 const { homes } = Astro.props;
 // Prefer each home's lead Guesty photo; brand hero images are the fallback.
-const slides = homes.map((h) => h.photos[0]?.url ?? h.brand.hero);
+// Banners use the curated brand photos: Guesty covers can carry text overlays that clash with headings.
+const slides = homes.map((h) => h.brand.hero);
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="slides" aria-hidden="true">

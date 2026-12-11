@@ -7,7 +7,7 @@ const { home: h } = Astro.props;
 <article class="card" data-card data-slug={h.brand.slug} data-listing={h.brand.guestyListingId}
   data-collection={h.brand.collection} data-accommodates={h.accommodates} style={`--a1:${h.brand.accent1}`}>
   <a class="media" href={`/stays/${h.brand.slug}`} data-link tabindex="-1" aria-hidden="true">
-    <img src={h.photos[0]?.url ?? h.brand.hero} alt="" loading="lazy" />
+    <img src={h.brand.hero} alt="" loading="lazy" />
     <span class="badge"><img src={h.brand.logo} alt="" width="72" height="72" loading="lazy" /></span>
   </a>
   <div class="body">

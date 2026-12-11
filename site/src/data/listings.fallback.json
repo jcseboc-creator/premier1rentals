@@ -16,8 +16,195 @@
     ],
     "photos": [
       {
-        "url": "/brand/summit-hero.jpg",
-        "caption": "The Summit Social Lodge"
+        "url": "/photos/summit-social-lodge/01-cover.webp"
+      },
+      {
+        "url": "/photos/summit-social-lodge/02-patio.webp",
+        "caption": "Patio"
+      },
+      {
+        "url": "/photos/summit-social-lodge/03-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/04-backyard.webp",
+        "caption": "Backyard"
+      },
+      {
+        "url": "/photos/summit-social-lodge/05-exterior.webp",
+        "caption": "Exterior"
+      },
+      {
+        "url": "/photos/summit-social-lodge/06-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/07-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/08-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/09-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/10-exterior.webp",
+        "caption": "Exterior"
+      },
+      {
+        "url": "/photos/summit-social-lodge/11-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/12-kitchen.webp",
+        "caption": "Kitchen"
+      },
+      {
+        "url": "/photos/summit-social-lodge/13-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/14-kitchen.webp",
+        "caption": "Kitchen"
+      },
+      {
+        "url": "/photos/summit-social-lodge/15-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/16-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/17-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/18-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/19-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/20-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/21-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/22-balcony.webp",
+        "caption": "Balcony"
+      },
+      {
+        "url": "/photos/summit-social-lodge/23-garage.webp",
+        "caption": "Garage"
+      },
+      {
+        "url": "/photos/summit-social-lodge/24-balcony.webp",
+        "caption": "Balcony"
+      },
+      {
+        "url": "/photos/summit-social-lodge/25-garage.webp",
+        "caption": "Garage"
+      },
+      {
+        "url": "/photos/summit-social-lodge/26-backyard.webp",
+        "caption": "Backyard"
+      },
+      {
+        "url": "/photos/summit-social-lodge/27-backyard.webp",
+        "caption": "Backyard"
+      },
+      {
+        "url": "/photos/summit-social-lodge/28-patio.webp",
+        "caption": "Patio"
+      },
+      {
+        "url": "/photos/summit-social-lodge/29-backyard.webp",
+        "caption": "Backyard"
+      },
+      {
+        "url": "/photos/summit-social-lodge/30-hot-tub.webp",
+        "caption": "Hot tub"
+      },
+      {
+        "url": "/photos/summit-social-lodge/31-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/32-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/33-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/34-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/35-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/36-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/37-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/38-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/39-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/40-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/41-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/42-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/43-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/summit-social-lodge/44-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/45-exterior.webp",
+        "caption": "Exterior"
+      },
+      {
+        "url": "/photos/summit-social-lodge/46-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/47-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/summit-social-lodge/48-kitchen.webp",
+        "caption": "Kitchen"
       }
     ],
     "houseRules": "[PLACEHOLDER] House rules load from Guesty.",
@@ -45,8 +232,231 @@
     ],
     "photos": [
       {
-        "url": "/brand/palm-diamond-hero.jpg",
-        "caption": "The Palm Diamond"
+        "url": "/photos/palm-diamond/01-cover.webp"
+      },
+      {
+        "url": "/photos/palm-diamond/02-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/03-exterior.webp",
+        "caption": "Exterior"
+      },
+      {
+        "url": "/photos/palm-diamond/04-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/palm-diamond/05-kitchen.webp",
+        "caption": "Kitchen"
+      },
+      {
+        "url": "/photos/palm-diamond/06-kitchen.webp",
+        "caption": "Kitchen"
+      },
+      {
+        "url": "/photos/palm-diamond/07-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/08-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/09-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/10-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/11-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/12-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/13-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/14-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/15-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/16-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/17-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/18-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/19-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/20-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/21-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/22-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/23-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/palm-diamond/24-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/25-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/palm-diamond/26-exterior.webp",
+        "caption": "Exterior"
+      },
+      {
+        "url": "/photos/palm-diamond/27-exterior.webp",
+        "caption": "Exterior"
+      },
+      {
+        "url": "/photos/palm-diamond/28-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/palm-diamond/29-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/palm-diamond/30-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/palm-diamond/31-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/palm-diamond/32-kitchen.webp",
+        "caption": "Kitchen"
+      },
+      {
+        "url": "/photos/palm-diamond/33-kitchen.webp",
+        "caption": "Kitchen"
+      },
+      {
+        "url": "/photos/palm-diamond/34-kitchen.webp",
+        "caption": "Kitchen"
+      },
+      {
+        "url": "/photos/palm-diamond/35-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/palm-diamond/36-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/palm-diamond/37-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/palm-diamond/38-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/39-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/40-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/41-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/42-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/43-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/palm-diamond/44-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/45-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/46-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/47-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/palm-diamond/48-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/palm-diamond/49-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/palm-diamond/50-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/palm-diamond/51-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/palm-diamond/52-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/palm-diamond/53-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/palm-diamond/54-game-room.webp",
+        "caption": "Game room"
+      },
+      {
+        "url": "/photos/palm-diamond/55-laundry-room.webp",
+        "caption": "Laundry room"
+      },
+      {
+        "url": "/photos/palm-diamond/56-laundry-room.webp",
+        "caption": "Laundry room"
+      },
+      {
+        "url": "/photos/palm-diamond/57-pool.webp",
+        "caption": "Pool"
       }
     ],
     "houseRules": "Primary guest must be 25 or older. A valid government-issued ID and a short lease agreement are required after booking and before check-in, per City of Palm Springs rules.\nPalm Springs city regulations are strict: no outdoor music at any time, and indoor music must not be heard outside. Violations can result in city fines and immediate cancellation.\nThe home is close to the airport, so you may occasionally hear flight-path noise.\nPool service: Wednesdays & Saturdays, 7:00 AM – 12:00 PM. Gardening: Thursdays, 8:00 AM – 12:00 PM.",
@@ -74,8 +484,295 @@
     ],
     "photos": [
       {
-        "url": "/brand/rivers-ace-hero.jpg",
-        "caption": "The River’s Ace"
+        "url": "/photos/rivers-ace/01-cover.webp"
+      },
+      {
+        "url": "/photos/rivers-ace/02-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/03-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/04-kitchen.webp",
+        "caption": "Kitchen"
+      },
+      {
+        "url": "/photos/rivers-ace/05-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/06-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/07-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/08-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/09-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/10-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/11-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/12-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/rivers-ace/13-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/14-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/rivers-ace/15-laundry-room.webp",
+        "caption": "Laundry room"
+      },
+      {
+        "url": "/photos/rivers-ace/16-th-of-july-on-the-river-boardw.webp",
+        "caption": "4th of July on the river boardwalk"
+      },
+      {
+        "url": "/photos/rivers-ace/17-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/18-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/19-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/20-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/21-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/22-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/23-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/24-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/25-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/26-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/27-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/28-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/29-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/30-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/31-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/32-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/33-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/34-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/35-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/36-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/37-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/38-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/39-living-room.webp",
+        "caption": "Living room"
+      },
+      {
+        "url": "/photos/rivers-ace/40-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/41-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/42-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/43-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/44-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/45-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/46-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/47-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/48-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/49-bedroom.webp",
+        "caption": "Bedroom"
+      },
+      {
+        "url": "/photos/rivers-ace/50-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/51-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/52-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/53-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/rivers-ace/54-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/rivers-ace/55-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/rivers-ace/56-dining-room.webp",
+        "caption": "Dining room"
+      },
+      {
+        "url": "/photos/rivers-ace/57-full-bathroom.webp",
+        "caption": "Full bathroom"
+      },
+      {
+        "url": "/photos/rivers-ace/58-hot-tub.webp",
+        "caption": "Hot tub"
+      },
+      {
+        "url": "/photos/rivers-ace/59-hot-tub.webp",
+        "caption": "Hot tub"
+      },
+      {
+        "url": "/photos/rivers-ace/60-hot-tub.webp",
+        "caption": "Hot tub"
+      },
+      {
+        "url": "/photos/rivers-ace/61-hot-tub.webp",
+        "caption": "Hot tub"
+      },
+      {
+        "url": "/photos/rivers-ace/62-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/63-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/64-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/65-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/66-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/67-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/68-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/69-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/70-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/71-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/72-pool.webp",
+        "caption": "Pool"
+      },
+      {
+        "url": "/photos/rivers-ace/73-pool.webp",
+        "caption": "Pool"
       }
     ],
     "houseRules": "[PLACEHOLDER] House rules load from Guesty.",

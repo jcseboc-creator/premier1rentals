@@ -41,14 +41,14 @@ const jsonLd = {
 <Base
   title={`${b.name} — ${b.city}`}
   description={`${b.name} in ${b.city}, ${b.region}: ${home.bedrooms} bedrooms, sleeps ${home.accommodates}. Book direct with Premier 1 Rentals.`}
-  image={home.photos[0]?.url ?? b.hero}
+  image={b.hero}
   jsonLd={jsonLd}
   accent={{ a1: b.accent1, a2: b.accent2 }}
 >
   <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <header class="p-hero">
-    <img class="bg" src={home.photos[0]?.url ?? b.hero} alt="" />
+    <img class="bg" src={b.hero} alt="" />
     <div class="wash" aria-hidden="true"></div>
     <div class="container p-head">
       <img class="badge" src={b.logo} alt="" width="132" height="132" />

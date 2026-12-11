@@ -26,7 +26,7 @@ const jsonLd = {
 };
 ---
 <Base title="Premier 1 Rentals" description="Book direct and save: designer vacation homes in Big Bear Lake, Palm Springs and Laughlin, hosted by Premier 1 Rentals." jsonLd={jsonLd}>
-  <link slot="head" rel="preload" as="image" href={homes[0]?.photos[0]?.url ?? homes[0]?.brand.hero} fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" href={homes[0]?.brand.hero} fetchpriority="high" />
   <Hero homes={homes} />
   <SearchBar />
 
