@@ -37,7 +37,7 @@ export const site: SiteConfig = {
   cohostNotifyEmail: 'premier1realty@yahoo.com',
   publicEmail: 'premier1realty@yahoo.com',
   phone: '(323) 422-5192',
-  hours: 'Every day, 8 AM – 6 PM',
+  hours: 'Every day, 8 AM – 6 PM Pacific Time',
   instagram: null,
   tiktok: null,
   web3formsKey: 'REPLACE_WITH_WEB3FORMS_KEY',
