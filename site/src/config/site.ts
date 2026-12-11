@@ -41,7 +41,7 @@ export const site: SiteConfig = {
   instagram: null,
   tiktok: null,
   web3formsKey: 'REPLACE_WITH_WEB3FORMS_KEY',
-  turnstileSiteKey: '1x00000000000000000000AA',
+  turnstileSiteKey: '0x4AAAAAAGreivB41HQ-kU3A',
   mailchimpFormAction: null,
   cfAnalyticsToken: null,
   stripePublishableKey: (import.meta.env?.PUBLIC_STRIPE_PUBLISHABLE_KEY as string | undefined) || null,
