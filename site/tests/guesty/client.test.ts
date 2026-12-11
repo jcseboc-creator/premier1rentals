@@ -39,6 +39,13 @@ describe('createQuote', () => {
     expect(q.lines[1]).toEqual({ label: 'Cleaning fee', amount: 150 });
   });
 
+  it('counts nights from the dates when Guesty sends no day-by-day breakdown', async () => {
+    const raw = JSON.parse(JSON.stringify(quote));
+    delete raw.rates.ratePlans[0].ratePlan.days;
+    const q = await createQuote(env(), { ...input, checkIn: '2027-12-06', checkOut: '2027-12-08' }, vi.fn(async () => json(raw)));
+    expect(q.nights).toBe(2);
+  });
+
   it('refreshes the token once on 401 then succeeds', async () => {
     const fetchFn = vi.fn()
       .mockResolvedValueOnce(json({ error: { code: 'UNAUTHORIZED' } }, 401))

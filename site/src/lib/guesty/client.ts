@@ -1,3 +1,4 @@
+import { nightsBetween } from '../booking/dates';
 import { getToken } from './token';
 import {
   GuestyError,
@@ -179,7 +180,7 @@ export async function createQuote(
     ratePlanId: plan._id,
     checkIn: input.checkIn,
     checkOut: input.checkOut,
-    nights: plan.days?.length ?? 0,
+    nights: nightsBetween(input.checkIn, input.checkOut),
     guests: input.guests,
     currency: plan.money.currency,
     lines,

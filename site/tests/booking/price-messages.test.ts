@@ -13,6 +13,15 @@ describe('price', () => {
     expect(formatMoney(1245, 'USD')).toBe('$1,245');
     expect(formatMoney(99.5, 'USD')).toBe('$99.50');
   });
+  it('turns Guesty tax codes into plain words', () => {
+    const s = summarize({ ...quote, lines: [
+      { label: 'Accommodation fare', amount: 1222 },
+      { label: 'TBID', amount: 15.67 },
+      { label: 'TRANSIENT_OCCUPANCY_TAX', amount: 180.2 },
+      { label: 'LOCAL_SALES_TAX', amount: 10 },
+    ] });
+    expect(s.lines.map((l) => l.label)).toEqual(['Accommodation fare', 'Tourism district assessment', 'Occupancy tax', 'Local sales tax']);
+  });
   it('summarizes a quote', () => {
     const s = summarize(quote);
     expect(s.total).toBe('$1,245');

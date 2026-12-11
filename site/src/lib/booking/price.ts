@@ -8,6 +8,18 @@ export function formatMoney(amount: number, currency: string): string {
   }).format(amount);
 }
 
+/** Guesty sends some fees as internal codes (e.g. TRANSIENT_OCCUPANCY_TAX); guests see plain words. */
+const KNOWN_LABELS: Record<string, string> = {
+  TBID: 'Tourism district assessment',
+  TRANSIENT_OCCUPANCY_TAX: 'Occupancy tax',
+};
+export function feeLabel(label: string): string {
+  if (KNOWN_LABELS[label]) return KNOWN_LABELS[label];
+  if (!/^[A-Z0-9_]+$/.test(label)) return label;
+  const words = label.toLowerCase().replace(/_+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export interface PriceSummary {
   perNightLabel: string;
   lines: { label: string; amount: string }[];
@@ -19,7 +31,7 @@ export function summarize(q: Quote): PriceSummary {
   const avg = q.nights > 0 ? Math.round(fare / q.nights) : fare;
   return {
     perNightLabel: `${formatMoney(avg, q.currency)} avg × ${q.nights} night${q.nights === 1 ? '' : 's'}`,
-    lines: q.lines.map((l) => ({ label: l.label, amount: formatMoney(l.amount, q.currency) })),
+    lines: q.lines.map((l) => ({ label: feeLabel(l.label), amount: formatMoney(l.amount, q.currency) })),
     total: formatMoney(q.total, q.currency),
   };
 }
