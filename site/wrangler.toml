@@ -4,4 +4,10 @@ compatibility_date = "2026-11-01"
 
 [[kv_namespaces]]
 binding = "GUESTY_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "77266b4f96c64470a7296bb49864cd09"
+
+# Cloudflare Pages reads build/runtime variables from this file, not the dashboard.
+# SKIP_LAUNCH_CHECK lets the preview build before every key is in place.
+# REMOVE IT at go-live (launch guide Part 6) so placeholders fail the build again.
+[vars]
+SKIP_LAUNCH_CHECK = "1"

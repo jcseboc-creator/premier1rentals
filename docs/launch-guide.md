@@ -92,7 +92,7 @@ Use an email Netty controls (or premier1realty@yahoo.com) so the business owns t
    - **Root directory:** `site`
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-4. **Before** clicking Save and Deploy, open **Environment variables** and add `SKIP_LAUNCH_CHECK` = `1`. *This lets the site build for testing before all the keys are in; Part 6 removes it.*
+4. You don't need to add environment variables here: the project's `site/wrangler.toml` file already sets `SKIP_LAUNCH_CHECK = "1"` so the site builds for testing before all the keys are in (Cloudflare reads plain variables from that file, not the dashboard). Part 6 removes it.
 5. Click **Save and Deploy**. After a few minutes you get a test address like `premier1rentals.pages.dev`. Send it to Claude.
 
 **3.2 Storage for the Guesty login (KV)**
@@ -154,7 +154,7 @@ In your Pages project, go to **Settings → Variables and secrets → Add**, cho
 ## Part 6 — Switch it on (Claude, then Jenine checks)
 
 1. Once Claude has all the public keys and IDs, Claude updates the site, runs the tests and **asks you before pushing**.
-2. In Cloudflare **Environment variables**, **delete `SKIP_LAUNCH_CHECK`**. From now on, a build with any placeholder left will fail on purpose and list what's missing.
+2. Claude **deletes the `SKIP_LAUNCH_CHECK` line from `site/wrangler.toml`** (with your OK, then you upload it). From now on, a build with any placeholder left will fail on purpose and list what's missing.
 3. In **Deployments**, click **Retry deployment** on the latest build. Then trigger it **once more**: the first build can't read Guesty's photos yet, the second one can.
 
 ---
@@ -187,7 +187,7 @@ Do this before telling anyone about the site.
 
 | What you see | Likely cause | Fix |
 |---|---|---|
-| Build fails with "Launch check failed" | A key or ID is still a placeholder | Send Claude the missing item, or re-add `SKIP_LAUNCH_CHECK=1` for a demo |
+| Build fails with "Launch check failed" | A key or ID is still a placeholder | Send Claude the missing item, or re-add `SKIP_LAUNCH_CHECK = "1"` under `[vars]` in `site/wrangler.toml` for a demo |
 | Homes show placeholder photos | First build ran before Guesty was connected | Trigger the deploy hook or retry the deployment |
 | Every booking says "We've received your request" but nothing appears in Guesty | Guesty keys wrong or engine not activated | Check step 1.1 and 1.2; requests are still arriving by email |
 | Booking emails don't arrive | Web3Forms key, or emails going to Spam | Check Spam; recheck step 2.3 |
