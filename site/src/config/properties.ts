@@ -38,7 +38,7 @@ export const properties: PropertyBrand[] = [
     destination: 'Big Bear',
     logo: '/brand/summit-logo.jpg',
     hero: '/brand/summit-hero.jpg',
-    feature: '/photos/summit-social-lodge/05-exterior.webp',
+    feature: '/photos/summit-social-lodge/02-patio.webp',
     accent1: '#183C32',
     accent2: '#6B7F5E',
     maxGuests: 16,
