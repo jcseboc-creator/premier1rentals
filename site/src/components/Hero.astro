@@ -2,8 +2,8 @@
 import type { Home } from '../lib/listings/load';
 interface Props { homes: Home[] }
 const { homes } = Astro.props;
-// Clean photos only: the brand banners have the home names lettered on them, which clash with the headline.
-const slides = homes.map((h) => h.brand.feature);
+// Netty wants the branded photos kept on the homepage.
+const slides = homes.map((h) => h.brand.hero);
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="slides" aria-hidden="true">

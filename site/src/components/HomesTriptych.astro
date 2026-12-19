@@ -8,7 +8,7 @@ const { homes } = Astro.props;
 <div class="triptych">
   {homes.map((h) => (
     <a class="panel" href={`/stays/${h.brand.slug}`} style={`--a1:${h.brand.accent1};--a2:${h.brand.accent2}`}>
-      <img class="photo" src={h.brand.feature} alt="" loading="lazy" />
+      <img class="photo" src={h.brand.hero} alt="" loading="lazy" />
       <span class="wash" aria-hidden="true"></span>
       <span class="badge"><img src={h.brand.logo} alt="" width="120" height="120" loading="lazy" /></span>
       <span class="info">
