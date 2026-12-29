@@ -38,7 +38,7 @@ export const site: SiteConfig = {
   publicEmail: 'premier1realty@yahoo.com',
   phone: '(323) 422-5192',
   hours: 'Every day, 8 AM – 6 PM Pacific Time',
-  instagram: null,
+  instagram: 'https://www.instagram.com/premier1rentals/',
   tiktok: null,
   web3formsKey: 'REPLACE_WITH_WEB3FORMS_KEY',
   turnstileSiteKey: '0x4AAAAAAGreivB41HQ-kU3A',
