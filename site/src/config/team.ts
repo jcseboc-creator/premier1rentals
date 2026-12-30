@@ -24,7 +24,7 @@ export const team: TeamMember[] = [
     name: 'Cici',
     title: 'Operations & Social Media Manager',
     bio: 'Oversees daily operations while managing the company’s social media presence and digital content. Brings together operational coordination, creative content development, and brand engagement.',
-    photo: null,
+    photo: '/team/cici.webp',
   },
   {
     name: 'Pam',
