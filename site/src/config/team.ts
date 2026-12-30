@@ -12,13 +12,13 @@ export const team: TeamMember[] = [
     name: 'Netty',
     title: 'Co-CEO / COO — Operations & Business Development',
     bio: 'Provides executive leadership with a focus on business operations, organizational development, and strategic growth. Oversees operational performance and helps drive the company’s day-to-day success.',
-    photo: null,
+    photo: '/team/netty.webp',
   },
   {
     name: 'Byron',
     title: 'Co-CEO / CFO — Finance & Financial Strategy',
     bio: 'Provides executive leadership with a focus on financial management, fiscal planning, and long-term financial strategy. Oversees financial performance and supports the company’s continued growth.',
-    photo: null,
+    photo: '/team/byron.webp',
   },
   {
     name: 'Cici',
@@ -30,6 +30,6 @@ export const team: TeamMember[] = [
     name: 'Pam',
     title: 'Marketing Manager',
     bio: 'Leads marketing initiatives and brand development, focusing on strategic campaigns, promotional opportunities, and maintaining a consistent brand presence across marketing channels.',
-    photo: null,
+    photo: '/team/pam.webp',
   },
 ];

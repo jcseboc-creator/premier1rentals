@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
 import { team } from '../src/config/team';
 
 describe('team', () => {
@@ -13,5 +14,10 @@ describe('team', () => {
   });
   it('only points photos at files under /team/', () => {
     for (const m of team) if (m.photo) expect(m.photo).toMatch(/^\/team\/.+\.(webp|jpg)$/);
+  });
+  it('has headshots for Netty, Byron and Pam, and each file exists', () => {
+    const withPhoto = team.filter((m) => m.photo).map((m) => m.name);
+    expect(withPhoto).toEqual(['Netty', 'Byron', 'Pam']);
+    for (const m of team) if (m.photo) expect(existsSync(`public${m.photo}`)).toBe(true);
   });
 });
