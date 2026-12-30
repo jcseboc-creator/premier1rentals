@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Ornament from '../components/Ornament.astro';
 import { site } from '../config/site';
+import { team } from '../config/team';
 ---
 <Base title="About & contact" description="Meet Netty and the Premier 1 Rentals team, a Premier 1 Realty company hosting homes in Big Bear Lake, Palm Springs and Laughlin.">
   <section class="section container about">
@@ -14,6 +15,24 @@ import { site } from '../config/site';
       <p class="lead">[PLACEHOLDER — Netty’s story: how Premier 1 Rentals started, what she loves about hosting, and what guests can expect. Two or three short paragraphs.]</p>
       <p>Premier 1 Rentals is a Premier 1 Realty company. We host our own homes in Big Bear Lake, Palm Springs and Laughlin, and co-host homes for owners who want the same standard of care.</p>
     </div>
+  </section>
+  <section class="section container" aria-labelledby="team">
+    <p class="eyebrow">The people behind your stay</p>
+    <h2 id="team" class="team-title">Meet the team</h2>
+    <ul class="team">
+      {team.map((m) => (
+        <li class="member">
+          <div class="headshot">
+            {m.photo
+              ? <img src={m.photo} alt={`${m.name}, ${m.title}`} loading="lazy" width="480" height="600" />
+              : <span class="initial" aria-hidden="true">{m.name[0]}</span>}
+          </div>
+          <h3>{m.name}</h3>
+          <p class="role">{m.title}</p>
+          <p class="bio">{m.bio}</p>
+        </li>
+      ))}
+    </ul>
   </section>
   <section class="section section--sand" aria-labelledby="contact">
     <div class="container contact">
@@ -44,5 +63,15 @@ import { site } from '../config/site';
   dl { display: grid; grid-template-columns: 140px 1fr; gap: 1rem 2rem; margin: 0; }
   dt { font-size: var(--step--1); letter-spacing: .16em; text-transform: uppercase; font-weight: 600; color: var(--ink-muted); }
   dd { margin: 0; }
+  .team-title { font-size: var(--step-4); margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .headshot { aspect-ratio: 4 / 5; background: var(--black); display: grid; place-items: center; overflow: hidden; margin-bottom: 1.25rem; }
+  .headshot img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .initial { font-family: var(--font-script); font-size: clamp(4rem, 8vw, 6rem); color: var(--gold); line-height: 1; }
+  .member h3 { font-size: var(--step-2); margin: 0; }
+  .role { font-size: var(--step--1); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--gold-deep); margin: .4rem 0 .9rem; line-height: 1.5; }
+  .bio { margin: 0; color: var(--ink-muted); }
+  @media (max-width: 1000px) { .team { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .team { grid-template-columns: 1fr; } .headshot { max-width: 320px; } }
   @media (max-width: 820px) { .about, .contact { grid-template-columns: 1fr; } .portrait { max-width: 320px; } }
 </style>
