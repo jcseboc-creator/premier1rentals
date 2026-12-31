@@ -18,4 +18,9 @@ describe('Netty’s story', () => {
   it('no placeholders left', () => {
     expect(about + home).not.toContain('[PLACEHOLDER');
   });
+  it('homepage add-ons point guests to checkout extras', () => {
+    const addOns = readFileSync('src/components/AddOns.astro', 'utf8');
+    expect(addOns).not.toContain('Mention what you’d like in your message');
+    expect(addOns).toContain('Choose extras when you book');
+  });
 });
