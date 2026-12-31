@@ -62,3 +62,45 @@ describe('instant booking controller', () => {
     expect(await make(vi.fn(async () => { throw new TypeError('net'); })).ctl.paymentReady()).toBe(false);
   });
 });
+
+describe('instant booking controller — extras', () => {
+  const booked = () => vi.fn(async () => res({ status: 'confirmed', reservationId: 'R9', confirmationCode: 'ABC123' }));
+  it('emails the charged and requested extras, and sends only upsell ids to /api/book', async () => {
+    const fetchFn = booked();
+    const { ctl, sendEmail } = make(fetchFn);
+    await ctl.book({ ...input, upsellIds: ['f-pool'], chargedExtraNames: ['Pool heating'], requestedExtraTitles: ['Extra housekeeping', 'Hibachi chef'] });
+    const sent = JSON.parse(String((fetchFn.mock.calls[0][1] as RequestInit).body));
+    expect(sent.upsellIds).toEqual(['f-pool']);
+    expect(sent.chargedExtraNames).toBeUndefined();
+    expect(sent.requestedExtraTitles).toBeUndefined();
+    const [payload] = sendEmail.mock.calls[0] as unknown as [Record<string, string>];
+    expect(payload['Extras charged']).toBe('Pool heating');
+    expect(payload['Extras requested']).toBe('Extra housekeeping, Hibachi chef');
+  });
+  it('shows — when there are no extras', async () => {
+    const { ctl, sendEmail } = make(booked());
+    await ctl.book({ ...input, upsellIds: [] });
+    const [payload] = sendEmail.mock.calls[0] as unknown as [Record<string, string>];
+    expect(payload['Extras charged']).toBe('—');
+    expect(payload['Extras requested']).toBe('—');
+  });
+  it('is still booked when the email fails', async () => {
+    const { ctl } = make(booked(), vi.fn(async () => { throw new Error('web3forms down'); }));
+    const r = await ctl.book({ ...input, upsellIds: [], requestedExtraTitles: ['Late check-out'] });
+    expect(r.status).toBe('booked');
+  });
+  it('shows the extras-changed message', async () => {
+    const fetchFn = vi.fn(async () => res({ code: 'EXTRAS_CHANGED', message: 'The extras for this stay have changed. Please review them and try again.' }, 409));
+    const { ctl } = make(fetchFn);
+    const r = await ctl.book({ ...input, upsellIds: ['gone'] });
+    expect(r.status).toBe('error');
+    expect(r.message).toMatch(/extras for this stay have changed/);
+  });
+  it('requestQuote sends upsellIds and returns the upsells', async () => {
+    const fetchFn = vi.fn(async () => res({ quote: { total: 1 }, summary: {}, upsells: [{ id: 'f-pool', name: 'Pool heating', amount: 150, unit: 'night' }], upsellsAvailable: true }));
+    const { ctl } = make(fetchFn);
+    const r = await ctl.requestQuote('2099-12-20', '2099-12-23', 4, undefined, ['f-pool']);
+    expect(JSON.parse(String((fetchFn.mock.calls[0][1] as RequestInit).body)).upsellIds).toEqual(['f-pool']);
+    expect('upsells' in r && r.upsells[0].name).toBe('Pool heating');
+  });
+});

@@ -1,6 +1,6 @@
 import type { BookInput, RequestInput } from '../lib/booking/validate';
 import type { PriceSummary } from '../lib/booking/price';
-import type { Quote } from '../lib/guesty/types';
+import type { Quote, Upsell } from '../lib/guesty/types';
 import { BOOKING_UNCERTAIN, FALLBACK_RECEIVED, REQUEST_RECEIVED, bookedMessage } from '../lib/booking/messages';
 import type { sendWeb3Forms } from './forms';
 
@@ -11,7 +11,12 @@ export interface SubmitResult {
   fieldErrors?: Record<string, string>;
 }
 
-export type BookingInput = Omit<BookInput, 'listingId'>;
+export type BookingInput = Omit<BookInput, 'listingId'> & {
+  /** For the email to info@ only; never sent to /api/book. */
+  chargedExtraNames?: string[];
+  requestedExtraTitles?: string[];
+};
+export interface QuoteResult { quote: Quote; summary: PriceSummary; upsells: Upsell[]; upsellsAvailable: boolean }
 export interface BookResult {
   status: 'booked' | 'price-changed' | 'uncertain' | 'error';
   message: string;
@@ -94,21 +99,26 @@ export function createBookingController(d: Deps) {
   }
 
   async function doBook(i: BookingInput): Promise<BookResult> {
+    const { chargedExtraNames = [], requestedExtraTitles = [], ...toServer } = i;
     let res: Response | null = null;
     try {
       res = await d.fetchFn('/api/book', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...i, listingId: d.listingId }),
+        body: JSON.stringify({ ...toServer, listingId: d.listingId }),
       });
     } catch { res = null; }
     const body = res ? await readJson(res) : {};
     const extra = {
       'Damage protection': PROTECTION_LABEL[i.protection],
       'Promo code': i.coupon || '—',
+      'Extras charged': chargedExtraNames.join(', ') || '—',
+      'Extras requested': requestedExtraTitles.join(', ') || '—',
     };
-    const send = (subject: string, more: Record<string, string>) =>
-      d.sendEmail(emailPayload(i, { ...extra, ...more }), { accessKey: d.accessKey ?? '', subject });
+    // The booking stands even if this email can't be sent.
+    const send = async (subject: string, more: Record<string, string>) => {
+      try { return await d.sendEmail(emailPayload(i, { ...extra, ...more }), { accessKey: d.accessKey ?? '', subject }); } catch { return false; }
+    };
 
     if (res?.ok) {
       await send(`New booking — ${d.propertyName} — ${i.checkIn} to ${i.checkOut}`, {
@@ -156,15 +166,15 @@ export function createBookingController(d: Deps) {
     },
 
     /** canRequest: live pricing is down, but the guest can still send a request (it falls back to email). */
-    async requestQuote(checkIn: string, checkOut: string, guests: number, coupon?: string): Promise<{ quote: Quote; summary: PriceSummary } | { error: string; canRequest?: true }> {
+    async requestQuote(checkIn: string, checkOut: string, guests: number, coupon?: string, upsellIds: string[] = []): Promise<QuoteResult | { error: string; canRequest?: true }> {
       try {
         const res = await d.fetchFn('/api/quote', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ listingId: d.listingId, checkIn, checkOut, guests, ...(coupon ? { coupon } : {}) }),
+          body: JSON.stringify({ listingId: d.listingId, checkIn, checkOut, guests, ...(coupon ? { coupon } : {}), ...(upsellIds.length ? { upsellIds } : {}) }),
         });
         const body = await readJson(res);
-        if (res.ok) return body;
+        if (res.ok) return { upsells: [], upsellsAvailable: false, ...body };
         if (res.status >= 500 || body.fallback) return { error: LIVE_PRICING_DOWN, canRequest: true };
         if (body.errors) return { error: Object.values(body.errors as Record<string, string>)[0] };
         return { error: body.message ?? 'We couldn’t price those dates. Please try again.' };
