@@ -77,7 +77,7 @@ Charged extras show only if Guesty returns them for that quote. The site never h
 
 ### Getting requests and the message to Netty
 
-- After Guesty confirms the booking, the browser sends one Web3Forms email to info@: confirmation code, home, dates, guests, guest name/email/phone, requested extras, and the "Message for your host". This also fixes today's gap where that message is dropped.
+- After Guesty confirms the booking, the browser already sends one Web3Forms email to info@ (confirmation code, home, dates, guests, guest details, the "Message for your host", protection choice, promo code). It gains two fields: the charged extras and the requested extras.
 - If the email fails, the booking still stands. The confirmation screen tells the guest to email their requests to info@.
 - If Guesty's instant-booking call accepts a note or message field, also pass the message and requests there (builder to check the docs; email is the source of truth either way).
 
