@@ -1,4 +1,5 @@
-import { createInstantReservation, createQuote } from '../../src/lib/guesty/client';
+import { createInstantReservation } from '../../src/lib/guesty/client';
+import { priceStay } from '../../src/lib/booking/price-stay';
 import { byListingId } from '../../src/config/properties';
 import { todayIn } from '../../src/lib/booking/dates';
 import { summarize } from '../../src/lib/booking/price';
@@ -10,7 +11,7 @@ import { badRequest, json, readJson, sameOrigin } from '../_lib/http';
 import { verifyTurnstile } from '../_lib/turnstile';
 import { guestyErrorResponse } from '../_lib/errors';
 
-/** Instant booking: fresh quote (with promo code), refuse if the total moved, then Guesty charges the card. */
+/** Instant booking: fresh quote (with promo code and chosen extras), refuse if extras changed or the total moved, then Guesty charges the card. */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!sameOrigin(request)) return json({ code: 'FORBIDDEN' }, 403);
   const body = await readJson(request);
@@ -28,7 +29,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const f = guestyFetch(env);
   let quote;
   try {
-    quote = await createQuote(env, { listingId: r.listingId, checkIn: r.checkIn, checkOut: r.checkOut, guests: r.guests, coupon: r.coupon }, f);
+    const priced = await priceStay(env, { listingId: r.listingId, checkIn: r.checkIn, checkOut: r.checkOut, guests: r.guests, coupon: r.coupon, upsellIds: r.upsellIds }, f);
+    if (priced.rejectedUpsellIds.length) {
+      return json({ code: 'EXTRAS_CHANGED', message: 'The extras for this stay have changed. Please review them and try again.' }, 409);
+    }
+    quote = priced.quote;
   } catch (err) {
     // Nothing charged yet: a plain outage is safe to report as one.
     return guestyErrorResponse(err);

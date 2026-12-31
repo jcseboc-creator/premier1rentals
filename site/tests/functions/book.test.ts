@@ -24,7 +24,8 @@ const route = (handlers: Record<string, () => Response>) => {
   });
   vi.stubGlobal('fetch', fetchMock);
 };
-const guestyPaths = () => fetchMock.mock.calls.map(([u]) => String(u)).filter((u) => u.includes('booking.guesty.com')).map((u) => new URL(u).pathname);
+// Upsell lookups are covered in extras-api.test.ts; these tests check the booking steps around them.
+const guestyPaths = () => fetchMock.mock.calls.map(([u]) => String(u)).filter((u) => u.includes('booking.guesty.com')).map((u) => new URL(u).pathname).filter((p) => !p.includes('/upsell/'));
 const confirmed = { _id: 'R9', status: 'confirmed', platform: 'direct', confirmationCode: 'ABC123', createdAt: 'x', guestId: 'G1' };
 
 const valid = {
@@ -65,9 +66,9 @@ describe('POST /api/book', () => {
   });
   it('passes the promo code to the fresh quote', async () => {
     route({ turnstile: () => json({ success: true }), '/instant': () => json(confirmed), '/reservations/quotes': () => json({ ...quote, coupons: [{ code: 'WELCOME10' }] }) });
-    await bookFn(ctx(post({ ...valid, coupon: 'welcome10' })));
+    await bookFn(ctx(post({ ...valid, coupon: 'Welcome10' })));
     const quoteCall = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/reservations/quotes'))!;
-    expect(JSON.parse(String((quoteCall[1] as RequestInit).body)).coupons).toBe('WELCOME10');
+    expect(JSON.parse(String((quoteCall[1] as RequestInit).body)).coupons).toBe('Welcome10');
   });
   it('does not charge when the price changed since the guest saw it', async () => {
     route({ turnstile: () => json({ success: true }), '/reservations/quotes': () => json(quote) });

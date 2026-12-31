@@ -30,7 +30,7 @@ describe('createQuote with a promo code', () => {
   it('reports the code as applied when Guesty returns it, in any letter case', async () => {
     const q = await createQuote(env(), { ...input, coupon: 'welcome10' },
       vi.fn(async () => json({ ...quote, coupons: [{ code: 'WELCOME10', type: 'percentage', adjustment: -10 }] })));
-    expect(q.coupon).toEqual({ code: 'WELCOME10', applied: true });
+    expect(q.coupon).toEqual({ code: 'welcome10', applied: true });
   });
   it('reports the code as not applied when Guesty ignores it', async () => {
     const q = await createQuote(env(), { ...input, coupon: 'NOPE' }, vi.fn(async () => json({ ...quote, coupons: [] })));

@@ -35,3 +35,15 @@ describe('validateRequest', () => {
     expect(validateRequest(null, ctx).ok).toBe(false);
   });
 });
+
+import { normalizeUpsellIds, normalizeCoupon as keepCaseCoupon } from '../../src/lib/booking/validate';
+describe('extras input', () => {
+  it('normalizeUpsellIds drops junk, dedupes and caps at 5', () => {
+    expect(normalizeUpsellIds(['a', 'a', 'b c', 7, '<x>', 'c', 'd', 'e', 'f', 'g'])).toEqual(['a', 'c', 'd', 'e', 'f']);
+    expect(normalizeUpsellIds('a')).toEqual([]);
+    expect(normalizeUpsellIds(undefined)).toEqual([]);
+  });
+  it('normalizeCoupon keeps case', () => {
+    expect(keepCaseCoupon(' LACoFD15off ')).toBe('LACoFD15off');
+  });
+});

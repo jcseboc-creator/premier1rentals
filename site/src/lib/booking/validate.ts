@@ -65,10 +65,18 @@ export interface BookInput extends RequestInput {
   rulesAccepted: boolean;
   expectedTotal: number;
   coupon?: string;
+  upsellIds: string[];
 }
 
-/** Promo codes: Guesty only redeems letters and numbers. */
-export const normalizeCoupon = (v: unknown) => str(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 30) || undefined;
+/** Promo codes: Guesty only redeems letters and numbers. Case is kept (Netty's code is LACoFD15off). */
+export const normalizeCoupon = (v: unknown) => str(v).replace(/[^A-Za-z0-9]/g, '').slice(0, 30) || undefined;
+
+/** Upsell fee ids from the browser: plain id strings only, no repeats, at most 5. */
+export function normalizeUpsellIds(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const ids = v.filter((x): x is string => typeof x === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(x));
+  return [...new Set(ids)].slice(0, 5);
+}
 
 export function validateBooking(body: unknown, ctx: { maxGuests: number; today: string }): Validation<BookInput> {
   const base = validateRequest(body, ctx);
@@ -79,6 +87,7 @@ export function validateBooking(body: unknown, ctx: { maxGuests: number; today: 
     rulesAccepted: b.rulesAccepted === true,
     expectedTotal: Number(b.expectedTotal),
     coupon: normalizeCoupon(b.coupon),
+    upsellIds: normalizeUpsellIds(b.upsellIds),
   };
   const e: Record<string, string> = base.ok ? {} : { ...base.errors };
   if (!/^pm_[A-Za-z0-9_]+$/.test(extra.ccToken)) e.ccToken = 'Enter your card details.';

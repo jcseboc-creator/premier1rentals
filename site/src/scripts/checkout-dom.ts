@@ -123,7 +123,7 @@ export function initCheckout(root: HTMLElement) {
   void quote();
 
   root.querySelector('[data-promo-apply]')!.addEventListener('click', () => {
-    coupon = promoInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    coupon = promoInput.value.trim().replace(/[^A-Za-z0-9]/g, '');
     promoInput.value = coupon;
     void quote();
   });

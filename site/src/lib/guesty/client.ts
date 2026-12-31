@@ -182,7 +182,7 @@ function toQuote(raw: RawQuote, input: QuoteInput): Quote {
 }
 
 export async function createQuote(env: GuestyEnv, input: QuoteInput, fetchFn: FetchFn = fetch): Promise<Quote> {
-  const coupon = input.coupon?.trim().toUpperCase() || undefined;
+  const coupon = input.coupon?.trim() || undefined;
   const raw = await call<RawQuote>(env, '/reservations/quotes', {
     method: 'POST',
     body: JSON.stringify({
