@@ -87,7 +87,11 @@ export function initCheckout(root: HTMLElement) {
   const requestedList = $('[data-requested-list]');
   const chosenUpsells = new Set<string>();
   const chosenRequests = new Set<string>();
+  const extrasMsg = $('[data-extras-msg]');
   let offered: Upsell[] = [];
+  let extrasTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Last successful quote, so a failed re-price after ticking an extra can roll back instead of closing checkout. */
+  let lastGood: { quote: Quote; summary: PriceSummary; upsells: Upsell[]; available: boolean; applied: string[] } | null = null;
   let requestOptions: RequestExtra[] = home.requests;
 
   const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
@@ -119,7 +123,12 @@ export function initCheckout(root: HTMLElement) {
   chargedList.addEventListener('change', (e) => {
     const box = e.target as HTMLInputElement;
     if (box.checked) chosenUpsells.add(box.value); else chosenUpsells.delete(box.value);
-    void quote();
+    // Wait for the guest to finish ticking, and drop any quote already in flight.
+    seq++;
+    submitBtn.disabled = true;
+    quoteEl.innerHTML = '<p class="hint">Checking live prices…</p>';
+    clearTimeout(extrasTimer);
+    extrasTimer = setTimeout(() => void quote(true), 400);
   });
   requestsList.addEventListener('change', (e) => {
     const box = e.target as HTMLInputElement;
@@ -145,12 +154,24 @@ export function initCheckout(root: HTMLElement) {
     return cardLoading;
   }
 
-  async function quote() {
+  async function quote(fromExtras = false) {
     const my = ++seq;
+    extrasMsg.textContent = '';
     quoteEl.innerHTML = '<p class="hint">Checking live prices…</p>';
     submitBtn.disabled = true;
     const r = await ctl.requestQuote(stay.checkIn, stay.checkOut, stay.guests, coupon || undefined, [...chosenUpsells]);
     if (my !== seq) return; // a newer promo code superseded this one
+    if ('error' in r && fromExtras && lastGood) {
+      // Keep checkout open: undo the change and show the last good price.
+      lastQuote = lastGood.quote;
+      chosenUpsells.clear();
+      lastGood.applied.forEach((id) => chosenUpsells.add(id));
+      renderSummary(lastGood.summary);
+      renderExtras(lastGood.upsells, lastGood.available);
+      extrasMsg.textContent = 'We couldn’t update the price for that extra just now. Please try again in a moment.';
+      submitBtn.disabled = false;
+      return;
+    }
     if ('error' in r) {
       lastQuote = null;
       if (r.canRequest) stop(`We couldn’t load live prices just now, so online checkout is paused. Please ${backLink}.`);
@@ -159,7 +180,15 @@ export function initCheckout(root: HTMLElement) {
     }
     lastQuote = r.quote;
     renderSummary(r.summary);
+    // Tick only what Guesty actually added to the total.
+    const wanted = [...chosenUpsells];
+    chosenUpsells.clear();
+    r.appliedUpsellIds.forEach((id) => chosenUpsells.add(id));
+    if (wanted.some((id) => !chosenUpsells.has(id))) {
+      extrasMsg.textContent = 'That extra couldn’t be added to your total online. You can tick it under requests instead.';
+    }
     renderExtras(r.upsells, r.upsellsAvailable);
+    lastGood = { quote: r.quote, summary: r.summary, upsells: r.upsells, available: r.upsellsAvailable, applied: r.appliedUpsellIds };
     promoMsg.className = 'promo-msg';
     promoMsg.textContent = '';
     if (r.quote.coupon) {
@@ -202,7 +231,7 @@ export function initCheckout(root: HTMLElement) {
     window.turnstile?.reset(form.querySelector('.cf-turnstile') ?? undefined);
   };
 
-  const showBooked = (code: string, email: string, protection: 'hold' | 'insurance') => {
+  const showBooked = (code: string, email: string, protection: 'hold' | 'insurance', emailSent: boolean) => {
     main.hidden = true;
     $('[data-title]').hidden = true;
     $('[data-back]').hidden = true;
@@ -212,7 +241,9 @@ export function initCheckout(root: HTMLElement) {
     const asked = requestOptions.filter((r) => chosenRequests.has(r.id)).map((r) => r.title);
     const doneExtras = $('[data-done-extras]');
     doneExtras.hidden = !asked.length;
-    doneExtras.textContent = asked.length ? `Requested extras: ${asked.join(', ')}. We’ll confirm these with you by email.` : '';
+    doneExtras.textContent = !asked.length ? ''
+      : emailSent ? `Requested extras: ${asked.join(', ')}. We’ll confirm these with you by email.`
+        : `Requested extras: ${asked.join(', ')}. Please email these to ${cfg.publicEmail} so we can arrange them.`;
     $('[data-done-protect]').textContent = protection === 'hold'
       ? 'A $500 refundable security hold will be placed on your card before check-in and released 48 hours after check-out.'
       : 'We’ll email you how to buy your trip insurance. Please buy it before check-in.';
@@ -265,7 +296,7 @@ export function initCheckout(root: HTMLElement) {
     });
     reset();
     showErrors(result.fieldErrors);
-    if (result.status === 'booked') { showBooked(result.confirmationCode ?? '', base.email, protection as 'hold' | 'insurance'); return; }
+    if (result.status === 'booked') { showBooked(result.confirmationCode ?? '', base.email, protection as 'hold' | 'insurance', result.emailSent !== false); return; }
     if (result.status === 'price-changed' && result.summary && result.quote) {
       lastQuote = result.quote;
       renderSummary(result.summary);
@@ -273,7 +304,7 @@ export function initCheckout(root: HTMLElement) {
       say(`${result.message} Check the new total, then press “Confirm and pay” again.`, true);
       return;
     }
-    if (/extras for this stay have changed/i.test(result.message)) { say(result.message, true); void quote(); return; }
+    if (result.status === 'extras-changed') { say(result.message, true); void quote(); return; }
     if (result.status === 'uncertain') { form.hidden = true; say(result.message, true); statusEl.hidden = false; form.insertAdjacentElement('afterend', statusEl); return; }
     say(result.message, true);
   });

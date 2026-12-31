@@ -67,3 +67,18 @@ describe('Guesty upsells', () => {
     expect(fetchFn).not.toHaveBeenCalled();
   });
 });
+
+describe('Guesty upsells — review fixes', () => {
+  it('a 401 from the upsell lookup does not renew the token', async () => {
+    const q = await createQuote(env(), input, vi.fn(async () => json(rawQuote())));
+    const fetchFn = vi.fn(async (u: string) => (String(u).includes('oauth2') ? json({ access_token: 'new', expires_in: 86400 }) : json({ error: { code: 'UNAUTHORIZED' } }, 401)));
+    await expect(listUpsells(env(), q, fetchFn as unknown as typeof fetch)).rejects.toThrow();
+    expect(fetchFn.mock.calls.filter(([u]) => String(u).includes('oauth2'))).toHaveLength(0);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+  it('applyUpsells throws when Guesty says success:false', async () => {
+    const q = await createQuote(env(), input, vi.fn(async () => json(rawQuote())));
+    const fetchFn = vi.fn(async () => json({ success: false }, 201));
+    await expect(applyUpsells(env(), q, ['f1'], fetchFn as unknown as typeof fetch)).rejects.toThrow();
+  });
+});

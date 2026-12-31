@@ -16,9 +16,11 @@ export type BookingInput = Omit<BookInput, 'listingId'> & {
   chargedExtraNames?: string[];
   requestedExtraTitles?: string[];
 };
-export interface QuoteResult { quote: Quote; summary: PriceSummary; upsells: Upsell[]; upsellsAvailable: boolean }
+export interface QuoteResult { quote: Quote; summary: PriceSummary; upsells: Upsell[]; upsellsAvailable: boolean; appliedUpsellIds: string[] }
 export interface BookResult {
-  status: 'booked' | 'price-changed' | 'uncertain' | 'error';
+  status: 'booked' | 'price-changed' | 'extras-changed' | 'uncertain' | 'error';
+  /** For 'booked': whether the email to the host went out. */
+  emailSent?: boolean;
   message: string;
   confirmationCode?: string;
   fieldErrors?: Record<string, string>;
@@ -121,12 +123,15 @@ export function createBookingController(d: Deps) {
     };
 
     if (res?.ok) {
-      await send(`New booking — ${d.propertyName} — ${i.checkIn} to ${i.checkOut}`, {
+      const emailSent = await send(`New booking — ${d.propertyName} — ${i.checkIn} to ${i.checkOut}`, {
         'Confirmation code': body.confirmationCode ?? '',
         'Guesty reservation': body.reservationId ?? '',
         Status: 'Confirmed and paid in Guesty',
       });
-      return { status: 'booked', message: bookedMessage(body.confirmationCode ?? ''), confirmationCode: body.confirmationCode ?? '' };
+      return { status: 'booked', message: bookedMessage(body.confirmationCode ?? ''), confirmationCode: body.confirmationCode ?? '', emailSent: emailSent === true };
+    }
+    if (res?.status === 409 && body.code === 'EXTRAS_CHANGED') {
+      return { status: 'extras-changed', message: body.message ?? 'The extras for this stay have changed. Please review them and try again.' };
     }
     if (res?.status === 409 && body.code === 'PRICE_CHANGED') {
       return { status: 'price-changed', message: body.message ?? 'The price has changed.', summary: body.summary, quote: body.quote };
@@ -174,7 +179,7 @@ export function createBookingController(d: Deps) {
           body: JSON.stringify({ listingId: d.listingId, checkIn, checkOut, guests, ...(coupon ? { coupon } : {}), ...(upsellIds.length ? { upsellIds } : {}) }),
         });
         const body = await readJson(res);
-        if (res.ok) return { upsells: [], upsellsAvailable: false, ...body };
+        if (res.ok) return { upsells: [], upsellsAvailable: false, appliedUpsellIds: [], ...body };
         if (res.status >= 500 || body.fallback) return { error: LIVE_PRICING_DOWN, canRequest: true };
         if (body.errors) return { error: Object.values(body.errors as Record<string, string>)[0] };
         return { error: body.message ?? 'We couldn’t price those dates. Please try again.' };

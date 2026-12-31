@@ -55,6 +55,7 @@ describe('extras in /api/quote', () => {
   it('includes a chosen upsell in the total', async () => {
     const body = await (await quoteFn(ctx(post('/api/quote', { ...stay, upsellIds: ['f-pool'] })))).json() as any;
     expect(body.quote.total).toBe(1695);
+    expect(body.appliedUpsellIds).toEqual(['f-pool']);
     expect(body.summary.lines.map((l: { label: string }) => l.label)).toContain('Pool heating');
   });
 });

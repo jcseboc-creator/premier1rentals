@@ -9,6 +9,8 @@ export interface PricedStay {
   upsellsAvailable: boolean;
   /** Chosen ids that weren't applied because Guesty didn't offer them. */
   rejectedUpsellIds: string[];
+  /** Ids actually added to the quote; checkout ticks exactly these. */
+  appliedUpsellIds: string[];
 }
 
 export interface StayInput {
@@ -35,18 +37,18 @@ export async function priceStay(env: GuestyEnv, input: StayInput, fetchFn: typeo
     upsells = await listUpsells(env, quote, fetchFn);
   } catch (err) {
     console.warn('Upsells unavailable', err instanceof Error ? err.message : err);
-    return { quote, upsells: [], upsellsAvailable: false, rejectedUpsellIds: [...chosen] };
+    return { quote, upsells: [], upsellsAvailable: false, rejectedUpsellIds: [...chosen], appliedUpsellIds: [] };
   }
 
   const offered = new Set(upsells.map((u) => u.id));
   const apply = chosen.filter((id) => offered.has(id));
   const rejectedUpsellIds = chosen.filter((id) => !offered.has(id));
-  if (!apply.length) return { quote, upsells, upsellsAvailable: true, rejectedUpsellIds };
+  if (!apply.length) return { quote, upsells, upsellsAvailable: true, rejectedUpsellIds, appliedUpsellIds: [] };
 
   try {
-    return { quote: await applyUpsells(env, quote, apply, fetchFn), upsells, upsellsAvailable: true, rejectedUpsellIds };
+    return { quote: await applyUpsells(env, quote, apply, fetchFn), upsells, upsellsAvailable: true, rejectedUpsellIds, appliedUpsellIds: apply };
   } catch (err) {
     console.warn('Applying upsells failed', err instanceof Error ? err.message : err);
-    return { quote, upsells: [], upsellsAvailable: false, rejectedUpsellIds: [...chosen] };
+    return { quote, upsells: [], upsellsAvailable: false, rejectedUpsellIds: [...chosen], appliedUpsellIds: [] };
   }
 }

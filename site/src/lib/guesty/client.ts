@@ -44,7 +44,8 @@ function toError(status: number, message: string): GuestyError {
   return new GuestyError(code, status, guestMessageFor(code, detail), message || `HTTP ${status}`);
 }
 
-async function call<T>(env: GuestyEnv, path: string, init: RequestInit, fetchFn: FetchFn): Promise<T> {
+/** `noRenew`: a 401 is reported, not treated as an expired token (pilot endpoints answer 401 for missing scope). */
+async function call<T>(env: GuestyEnv, path: string, init: RequestInit, fetchFn: FetchFn, opts: { noRenew?: boolean } = {}): Promise<T> {
   const attempt = async (token: string) => {
     try {
       return await fetchFn(`${BASE}${path}`, {
@@ -62,7 +63,7 @@ async function call<T>(env: GuestyEnv, path: string, init: RequestInit, fetchFn:
 
   const token = await getToken(env, { fetchFn });
   let res = await attempt(token);
-  if (res.status === 401) res = await attempt(await getToken(env, { fetchFn, rejected: token }));
+  if (res.status === 401 && !opts.noRenew) res = await attempt(await getToken(env, { fetchFn, rejected: token }));
 
   if (!res.ok) {
     let message = '';
@@ -203,9 +204,12 @@ const UNIT: Record<string, Upsell['unit']> = { PER_NIGHT: 'night', PER_STAY: 'st
 
 /** Upsells Guesty offers for this quote. Per-guest and percentage fees are skipped: checkout can't price them. */
 export async function listUpsells(env: GuestyEnv, quote: Quote, fetchFn: FetchFn = fetch): Promise<Upsell[]> {
-  if (!quote.inquiryId || !quote.listingId) return [];
+  if (!quote.inquiryId || !quote.listingId) {
+    console.warn('Upsells skipped: quote has no inquiryId');
+    return [];
+  }
   const path = `/reservations/upsell/${encodeURIComponent(quote.inquiryId)}/${encodeURIComponent(quote.listingId)}/fee`;
-  const data = await call<RawUpsell[] | RawUpsell>(env, path, { method: 'GET' }, fetchFn);
+  const data = await call<RawUpsell[] | RawUpsell>(env, path, { method: 'GET' }, fetchFn, { noRenew: true });
   const list = Array.isArray(data) ? data : data ? [data] : [];
   return list.flatMap((u) => {
     const unit = UNIT[u.multiplier ?? ''];
@@ -217,10 +221,11 @@ export async function listUpsells(env: GuestyEnv, quote: Quote, fetchFn: FetchFn
 /** Sets the quote's upsells to exactly these fee ids, then re-reads the quote for its new total. */
 export async function applyUpsells(env: GuestyEnv, quote: Quote, feeIds: string[], fetchFn: FetchFn = fetch): Promise<Quote> {
   if (!feeIds.length) return quote;
-  await call<{ success?: boolean }>(env, `/reservations/upsell/${encodeURIComponent(quote.id)}`, {
+  const set = await call<{ success?: boolean }>(env, `/reservations/upsell/${encodeURIComponent(quote.id)}`, {
     method: 'POST',
     body: JSON.stringify({ additionalFeeIds: feeIds, ratePlanIds: [quote.ratePlanId] }),
-  }, fetchFn);
+  }, fetchFn, { noRenew: true });
+  if (set?.success === false) throw new Error('Guesty did not apply the upsells');
   const raw = await call<RawQuote>(env, `/reservations/quotes/${encodeURIComponent(quote.id)}`, { method: 'GET' }, fetchFn);
   return toQuote(raw, {
     listingId: quote.listingId ?? '', checkIn: quote.checkIn, checkOut: quote.checkOut, guests: quote.guests, coupon: quote.coupon?.code,

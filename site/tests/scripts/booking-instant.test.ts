@@ -93,7 +93,7 @@ describe('instant booking controller — extras', () => {
     const fetchFn = vi.fn(async () => res({ code: 'EXTRAS_CHANGED', message: 'The extras for this stay have changed. Please review them and try again.' }, 409));
     const { ctl } = make(fetchFn);
     const r = await ctl.book({ ...input, upsellIds: ['gone'] });
-    expect(r.status).toBe('error');
+    expect(r.status).toBe('extras-changed');
     expect(r.message).toMatch(/extras for this stay have changed/);
   });
   it('requestQuote sends upsellIds and returns the upsells', async () => {
@@ -102,5 +102,17 @@ describe('instant booking controller — extras', () => {
     const r = await ctl.requestQuote('2099-12-20', '2099-12-23', 4, undefined, ['f-pool']);
     expect(JSON.parse(String((fetchFn.mock.calls[0][1] as RequestInit).body)).upsellIds).toEqual(['f-pool']);
     expect('upsells' in r && r.upsells[0].name).toBe('Pool heating');
+  });
+  it('says whether the host email went out', async () => {
+    const ok = await make(booked()).ctl.book({ ...input, upsellIds: [] });
+    expect(ok.emailSent).toBe(true);
+    const failed = await make(booked(), vi.fn(async () => false)).ctl.book({ ...input, upsellIds: [] });
+    expect(failed.status).toBe('booked');
+    expect(failed.emailSent).toBe(false);
+  });
+  it('gives EXTRAS_CHANGED its own status', async () => {
+    const fetchFn = vi.fn(async () => res({ code: 'EXTRAS_CHANGED', message: 'x' }, 409));
+    const r = await make(fetchFn).ctl.book({ ...input, upsellIds: ['gone'] });
+    expect(r.status).toBe('extras-changed');
   });
 });

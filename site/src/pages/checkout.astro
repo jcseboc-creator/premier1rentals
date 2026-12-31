@@ -68,6 +68,7 @@ const cfg = {
             <h3 class="ex-title">Requests — we’ll confirm and charge separately</h3>
             <div class="ex-list" data-requests></div>
           </div>
+          <p class="help ex-msg" data-extras-msg role="status"></p>
         </fieldset>
 
         <fieldset aria-describedby="co-protect-help">
@@ -170,6 +171,8 @@ const cfg = {
   .ex-list :global(.price) { display: block; color: var(--ink-muted); }
   .requested :global(li) { margin: .15rem 0; }
   .requested { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: var(--step--1); }
+  .ex-msg:empty { display: none; }
+  .ex-msg { color: #8a1c1c; }
   .req-title { margin: 0 0 .4rem; font-weight: 600; }
   .requested ul { margin: 0; padding-left: 1.1rem; color: var(--ink-muted); }
   .card { min-height: 44px; }

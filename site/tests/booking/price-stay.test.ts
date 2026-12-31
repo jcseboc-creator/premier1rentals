@@ -43,4 +43,10 @@ describe('priceStay', () => {
   it('passes quote errors through', async () => {
     await expect(priceStay(env(), { ...stay, checkOut: '2099-03-11' }, mockGuestyFetch)).rejects.toThrow();
   });
+  it('reports which upsells were actually applied', async () => {
+    const r = await priceStay(env(), { ...stay, upsellIds: ['mock-pool-heating', 'bogus'] }, mockGuestyFetch);
+    expect(r.appliedUpsellIds).toEqual(['mock-pool-heating']);
+    const none = await priceStay(env(), stay, mockGuestyFetch);
+    expect(none.appliedUpsellIds).toEqual([]);
+  });
 });

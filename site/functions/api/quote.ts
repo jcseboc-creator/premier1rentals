@@ -20,7 +20,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!Number.isInteger(guests) || guests < 1 || guests > home.maxGuests) return badRequest({ guests: `Choose 1–${home.maxGuests} guests.` });
   try {
     const p = await priceStay(env, { listingId, checkIn, checkOut, guests, coupon: normalizeCoupon(b?.coupon), upsellIds: normalizeUpsellIds(b?.upsellIds) }, guestyFetch(env));
-    return json({ quote: p.quote, summary: summarize(p.quote), upsells: p.upsells, upsellsAvailable: p.upsellsAvailable });
+    return json({ quote: p.quote, summary: summarize(p.quote), upsells: p.upsells, upsellsAvailable: p.upsellsAvailable, appliedUpsellIds: p.appliedUpsellIds });
   } catch (err) {
     return guestyErrorResponse(err);
   }
