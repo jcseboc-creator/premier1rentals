@@ -1,12 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
+const about = readFileSync('src/pages/about.astro', 'utf8');
+const home = readFileSync('src/pages/index.astro', 'utf8');
+
 describe('Netty’s story', () => {
-  for (const page of ['src/pages/about.astro', 'src/pages/index.astro']) {
-    it(`${page} has story text, not a placeholder`, () => {
-      const src = readFileSync(page, 'utf8');
-      expect(src).not.toContain('[PLACEHOLDER');
-      expect(src).toContain('cared for');
-    });
-  }
+  it('About page uses Netty’s full story', () => {
+    expect(about).toContain('A Passion for Hospitality. A Signature of Luxury.');
+    expect(about).toContain('Our journey began in 2022');
+    expect(about).not.toContain('Draft');
+  });
+  it('homepage uses Netty’s shorter version', () => {
+    expect(home).toContain('Where Luxury Meets Exceptional Hospitality.');
+    expect(home).toContain('Established in 2022');
+    expect(home).not.toContain('Draft');
+  });
+  it('no placeholders left', () => {
+    expect(about + home).not.toContain('[PLACEHOLDER');
+  });
 });

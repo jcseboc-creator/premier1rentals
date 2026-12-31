@@ -10,11 +10,13 @@ import { team } from '../config/team';
     <div>
       <p class="eyebrow">About Premier 1 Rentals</p>
       <h1>Founded by <span class="script">Netty</span></h1>
-      <p class="sub">Hosted by the Premier 1 Rentals team.</p>
+      <p class="sub">A Passion for Hospitality. A Signature of Luxury.</p>
       <Ornament align="left" />
-      {/* Draft story by Jenine, waiting on Netty's approval or her own words. */}
-      <p class="lead">Premier 1 Rentals started with Netty and one simple standard: a vacation home should feel cared for the moment you walk in. That standard still guides every stay we host.</p>
-      <p>Today we look after a mountain lodge in Big Bear Lake and pool homes in Palm Springs and Laughlin. Each one is cleaned, stocked and checked before you arrive, and our team is a message away for your whole stay. Whether it’s a family getaway or a weekend with friends, we want you to leave already planning your next trip.</p>
+      <p class="lead">Our journey began in 2022 with a foundation in residential property management. What started with managing long-term rentals soon evolved into something much more meaningful when we discovered the world of vacation rentals. We quickly fell in love with the art of hospitality and the opportunity to create extraordinary experiences that become cherished, lifelong memories for families and friends.</p>
+      <p>That passion naturally inspired our expansion into vacation rental management and co-hosting, bringing our signature blend of luxury, personalized hospitality, and white-glove service to a growing collection of distinctive vacation homes.</p>
+      <p>Today, Premier 1 Rentals offers thoughtfully curated accommodations across Big Bear Lake, Palm Springs, and Laughlin. From sophisticated interiors and indulgent amenities to carefully considered luxury touches, every detail is designed to elevate the guest experience. Our commitment to white-glove service ensures that each stay feels seamless, welcoming, and exceptional from beginning to end.</p>
+      <p>We believe true luxury is found not only in beautiful surroundings, but in the thoughtful details, personalized attention, and effortless experiences that make every guest feel genuinely cared for.</p>
+      <p>At Premier 1 Rentals, we don’t simply manage vacation homes. We elevate the art of vacation living, creating exceptional stays and unforgettable memories.</p>
       <p>Premier 1 Rentals is a Premier 1 Realty company. We host our own homes in Big Bear Lake, Palm Springs and Laughlin, and co-host homes for owners who want the same standard of care.</p>
     </div>
   </section>
@@ -53,7 +55,8 @@ import { team } from '../config/team';
   </section>
 </Base>
 <style>
-  .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .portrait { position: sticky; top: 6rem; margin-top: 2.5rem; }
   .portrait img { display: block; width: 100%; height: auto; }
   h1 { font-size: var(--step-5); }
   h1 .script { font-size: 1.1em; }

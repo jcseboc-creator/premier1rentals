@@ -33,8 +33,8 @@ export interface SiteConfig {
 export const site: SiteConfig = {
   domain: 'premier1rentals.com',
   name: 'Premier 1 Rentals',
-  bookingNotifyEmail: 'premier1realty@yahoo.com',
-  cohostNotifyEmail: 'premier1realty@yahoo.com',
+  bookingNotifyEmail: 'info@premier1rentals.com',
+  cohostNotifyEmail: 'info@premier1rentals.com',
   publicEmail: 'info@premier1rentals.com',
   phone: '(323) 422-5192',
   hours: 'Every day, 8 AM – 6 PM Pacific Time',

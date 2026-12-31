@@ -26,6 +26,7 @@ describe('property config', () => {
 
 describe('site config', () => {
   it('sends booking notifications to the Yahoo inbox', () => {
-    expect(site.bookingNotifyEmail).toBe('premier1realty@yahoo.com');
+    expect(site.bookingNotifyEmail).toBe('info@premier1rentals.com');
+    expect(site.cohostNotifyEmail).toBe('info@premier1rentals.com');
   });
 });
