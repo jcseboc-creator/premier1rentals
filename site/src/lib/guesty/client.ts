@@ -11,6 +11,7 @@ import {
   type Listing,
   type PaymentProvider,
   type Quote,
+  type Upsell,
 } from './types';
 import { guestMessageFor } from '../booking/messages';
 
@@ -141,6 +142,7 @@ interface RawQuote {
   coupons?: { code?: string }[];
   rates: {
     ratePlans: {
+      inquiryId?: string;
       ratePlan: {
         _id: string;
         days?: { date: string; price: number }[];
@@ -154,25 +156,13 @@ interface RawQuote {
   };
 }
 
-export async function createQuote(
-  env: GuestyEnv,
-  input: { listingId: string; checkIn: string; checkOut: string; guests: number; coupon?: string },
-  fetchFn: FetchFn = fetch,
-): Promise<Quote> {
-  const coupon = input.coupon?.trim().toUpperCase() || undefined;
-  const raw = await call<RawQuote>(env, '/reservations/quotes', {
-    method: 'POST',
-    body: JSON.stringify({
-      listingId: input.listingId,
-      checkInDateLocalized: input.checkIn,
-      checkOutDateLocalized: input.checkOut,
-      guestsCount: input.guests,
-      ...(coupon ? { coupons: coupon } : {}),
-    }),
-  }, fetchFn);
+type QuoteInput = { listingId: string; checkIn: string; checkOut: string; guests: number; coupon?: string };
 
-  const plan = raw.rates?.ratePlans?.[0]?.ratePlan;
+function toQuote(raw: RawQuote, input: QuoteInput): Quote {
+  const entry = raw.rates?.ratePlans?.[0];
+  const plan = entry?.ratePlan;
   if (!plan) throw toError(400, 'not available: no rate plan returned');
+  const coupon = input.coupon;
   const lines = (plan.money.invoiceItems ?? []).map((i) => ({ label: i.title, amount: i.amount }));
   const total = lines.length ? lines.reduce((a, l) => a + l.amount, 0) : plan.money.hostPayout ?? 0;
   return {
@@ -185,8 +175,56 @@ export async function createQuote(
     currency: plan.money.currency,
     lines,
     total: Math.round(total * 100) / 100,
-    ...(coupon ? { coupon: { code: coupon, applied: (raw.coupons ?? []).some((c) => c.code?.toUpperCase() === coupon) } } : {}),
+    listingId: input.listingId,
+    ...(entry.inquiryId ? { inquiryId: entry.inquiryId } : {}),
+    ...(coupon ? { coupon: { code: coupon, applied: (raw.coupons ?? []).some((c) => c.code?.toUpperCase() === coupon.toUpperCase()) } } : {}),
   };
+}
+
+export async function createQuote(env: GuestyEnv, input: QuoteInput, fetchFn: FetchFn = fetch): Promise<Quote> {
+  const coupon = input.coupon?.trim().toUpperCase() || undefined;
+  const raw = await call<RawQuote>(env, '/reservations/quotes', {
+    method: 'POST',
+    body: JSON.stringify({
+      listingId: input.listingId,
+      checkInDateLocalized: input.checkIn,
+      checkOutDateLocalized: input.checkOut,
+      guestsCount: input.guests,
+      ...(coupon ? { coupons: coupon } : {}),
+    }),
+  }, fetchFn);
+  return toQuote(raw, { ...input, coupon });
+}
+
+/* ---------- Upsells ([Pilot] endpoints; checked 2026-12-31) ---------- */
+
+interface RawUpsell { _id?: string; name?: string; price?: number; multiplier?: string; isPercentage?: boolean }
+const UNIT: Record<string, Upsell['unit']> = { PER_NIGHT: 'night', PER_STAY: 'stay' };
+
+/** Upsells Guesty offers for this quote. Per-guest and percentage fees are skipped: checkout can't price them. */
+export async function listUpsells(env: GuestyEnv, quote: Quote, fetchFn: FetchFn = fetch): Promise<Upsell[]> {
+  if (!quote.inquiryId || !quote.listingId) return [];
+  const path = `/reservations/upsell/${encodeURIComponent(quote.inquiryId)}/${encodeURIComponent(quote.listingId)}/fee`;
+  const data = await call<RawUpsell[] | RawUpsell>(env, path, { method: 'GET' }, fetchFn);
+  const list = Array.isArray(data) ? data : data ? [data] : [];
+  return list.flatMap((u) => {
+    const unit = UNIT[u.multiplier ?? ''];
+    if (!u._id || !u.name || typeof u.price !== 'number' || !unit || u.isPercentage) return [];
+    return [{ id: u._id, name: u.name, amount: u.price, unit }];
+  });
+}
+
+/** Sets the quote's upsells to exactly these fee ids, then re-reads the quote for its new total. */
+export async function applyUpsells(env: GuestyEnv, quote: Quote, feeIds: string[], fetchFn: FetchFn = fetch): Promise<Quote> {
+  if (!feeIds.length) return quote;
+  await call<{ success?: boolean }>(env, `/reservations/upsell/${encodeURIComponent(quote.id)}`, {
+    method: 'POST',
+    body: JSON.stringify({ additionalFeeIds: feeIds, ratePlanIds: [quote.ratePlanId] }),
+  }, fetchFn);
+  const raw = await call<RawQuote>(env, `/reservations/quotes/${encodeURIComponent(quote.id)}`, { method: 'GET' }, fetchFn);
+  return toQuote(raw, {
+    listingId: quote.listingId ?? '', checkIn: quote.checkIn, checkOut: quote.checkOut, guests: quote.guests, coupon: quote.coupon?.code,
+  });
 }
 
 const acceptedPolicy = () => {

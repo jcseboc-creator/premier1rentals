@@ -65,7 +65,13 @@ export interface Quote {
   total: number;
   /** Present when the guest entered a promo code; applied is false when Guesty didn't accept it. */
   coupon?: { code: string; applied: boolean };
+  /** Set by createQuote; needed to look up and apply upsells. */
+  listingId?: string;
+  inquiryId?: string;
 }
+
+/** An optional extra Guesty offers for a quote (Booking Engine API upsell fee). */
+export interface Upsell { id: string; name: string; amount: number; unit: 'night' | 'stay' }
 
 export interface GuestDetails {
   firstName: string;
