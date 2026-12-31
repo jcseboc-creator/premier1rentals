@@ -51,4 +51,13 @@ describe('build output', () => {
     const page = html.find((f) => f.includes('palm-diamond'))!;
     expect(readFileSync(page, 'utf8')).toContain('"@type":"VacationRental"');
   });
+
+  it('checkout has the Extras section', () => {
+    const f = html.find((x) => x.endsWith('checkout.html'));
+    expect(f).toBeTruthy();
+    const s = readFileSync(f!, 'utf8');
+    expect(s).toContain('data-extras');
+    expect(s).toContain('Requests — we’ll confirm and charge separately');
+    expect(s).toContain('Added to your total');
+  });
 });

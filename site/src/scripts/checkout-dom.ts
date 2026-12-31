@@ -3,7 +3,8 @@ import { sendWeb3Forms } from './forms';
 import { mountCard, type CardField } from './stripe-card';
 import { readCheckout } from '../lib/booking/checkout';
 import type { PriceSummary } from '../lib/booking/price';
-import type { Quote } from '../lib/guesty/types';
+import type { Quote, Upsell } from '../lib/guesty/types';
+import type { RequestExtra } from '../config/extras';
 
 declare global { interface Window { turnstile?: { reset: (el?: Element) => void } } }
 
@@ -11,6 +12,7 @@ interface CheckoutHome {
   slug: string; name: string; place: string; listingId: string; maxGuests: number;
   minAge: number | null; photo: string; checkInTime: string; checkOutTime: string;
   accent1: string; accent2: string;
+  requests: RequestExtra[]; fallbackCharged: RequestExtra[];
 }
 interface CheckoutConfig { stripeKey: string | null; publicEmail: string; accessKey?: string; homes: CheckoutHome[] }
 
@@ -75,6 +77,57 @@ export function initCheckout(root: HTMLElement) {
   let card: CardField | null = null;
   let cardLoading: Promise<CardField | null> | null = null;
 
+  /* ---------- Extras ---------- */
+  const extrasEl = $('[data-extras]');
+  const chargedGroup = $('[data-charged-group]');
+  const chargedList = $('[data-charged]');
+  const requestsGroup = $('[data-requests-group]');
+  const requestsList = $('[data-requests]');
+  const requestedBox = $('[data-requested]');
+  const requestedList = $('[data-requested-list]');
+  const chosenUpsells = new Set<string>();
+  const chosenRequests = new Set<string>();
+  let offered: Upsell[] = [];
+  let requestOptions: RequestExtra[] = home.requests;
+
+  const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+  const optionHtml = (name: string, value: string, title: string, price: string, checked: boolean) =>
+    `<label class="option"><input type="checkbox" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''} /> <span><strong>${esc(title)}</strong><span class="price">${esc(price)}</span></span></label>`;
+
+  const renderRequested = () => {
+    const picked = requestOptions.filter((r) => chosenRequests.has(r.id));
+    requestedBox.hidden = !picked.length;
+    requestedList.innerHTML = picked.map((r) => `<li>${esc(r.title)}</li>`).join('');
+  };
+
+  /** Charged extras come from Guesty; when Guesty can't offer them, the home's fallback entries become requests. */
+  const renderExtras = (upsells: Upsell[], available: boolean) => {
+    offered = available ? upsells : [];
+    for (const id of [...chosenUpsells]) if (!offered.some((u) => u.id === id)) chosenUpsells.delete(id);
+    requestOptions = offered.length ? home.requests : [...home.fallbackCharged, ...home.requests];
+    for (const id of [...chosenRequests]) if (!requestOptions.some((r) => r.id === id)) chosenRequests.delete(id);
+    chargedList.innerHTML = offered
+      .map((u) => optionHtml('upsell', u.id, u.name, `${money(u.amount)} ${u.unit === 'night' ? '/ night' : 'per stay'}`, chosenUpsells.has(u.id)))
+      .join('');
+    requestsList.innerHTML = requestOptions.map((r) => optionHtml('request', r.id, r.title, r.price, chosenRequests.has(r.id))).join('');
+    chargedGroup.hidden = !offered.length;
+    requestsGroup.hidden = !requestOptions.length;
+    extrasEl.hidden = !offered.length && !requestOptions.length;
+    renderRequested();
+  };
+
+  chargedList.addEventListener('change', (e) => {
+    const box = e.target as HTMLInputElement;
+    if (box.checked) chosenUpsells.add(box.value); else chosenUpsells.delete(box.value);
+    void quote();
+  });
+  requestsList.addEventListener('change', (e) => {
+    const box = e.target as HTMLInputElement;
+    if (box.checked) chosenRequests.add(box.value); else chosenRequests.delete(box.value);
+    renderRequested();
+  });
+  renderExtras([], true);
+
   const renderSummary = (s: PriceSummary) => {
     quoteEl.innerHTML = `<p class="hint">${esc(s.perNightLabel)}</p><dl>${s.lines.map((l) => `<dt>${esc(l.label)}</dt><dd>${esc(l.amount)}</dd>`).join('')}
       <dt class="total">Total</dt><dd class="total">${esc(s.total)}</dd></dl>`;
@@ -96,7 +149,7 @@ export function initCheckout(root: HTMLElement) {
     const my = ++seq;
     quoteEl.innerHTML = '<p class="hint">Checking live prices…</p>';
     submitBtn.disabled = true;
-    const r = await ctl.requestQuote(stay.checkIn, stay.checkOut, stay.guests, coupon || undefined);
+    const r = await ctl.requestQuote(stay.checkIn, stay.checkOut, stay.guests, coupon || undefined, [...chosenUpsells]);
     if (my !== seq) return; // a newer promo code superseded this one
     if ('error' in r) {
       lastQuote = null;
@@ -106,6 +159,7 @@ export function initCheckout(root: HTMLElement) {
     }
     lastQuote = r.quote;
     renderSummary(r.summary);
+    renderExtras(r.upsells, r.upsellsAvailable);
     promoMsg.className = 'promo-msg';
     promoMsg.textContent = '';
     if (r.quote.coupon) {
@@ -155,6 +209,10 @@ export function initCheckout(root: HTMLElement) {
     $('[data-code]').textContent = code;
     $('[data-done-stay]').textContent = `${home.name}, ${longDate(stay.checkIn)} to ${longDate(stay.checkOut)}, ${stay.guests} ${stay.guests === 1 ? 'guest' : 'guests'}.`;
     $('[data-done-email]').textContent = email;
+    const asked = requestOptions.filter((r) => chosenRequests.has(r.id)).map((r) => r.title);
+    const doneExtras = $('[data-done-extras]');
+    doneExtras.hidden = !asked.length;
+    doneExtras.textContent = asked.length ? `Requested extras: ${asked.join(', ')}. We’ll confirm these with you by email.` : '';
     $('[data-done-protect]').textContent = protection === 'hold'
       ? 'A $500 refundable security hold will be placed on your card before check-in and released 48 hours after check-out.'
       : 'We’ll email you how to buy your trip insurance. Please buy it before check-in.';
@@ -201,6 +259,9 @@ export function initCheckout(root: HTMLElement) {
     const result = await ctl.book({
       ...base, ccToken: tok.token, protection: protection as 'hold' | 'insurance',
       rulesAccepted: true, expectedTotal: lastQuote.total, coupon: coupon || undefined,
+      upsellIds: [...chosenUpsells],
+      chargedExtraNames: offered.filter((u) => chosenUpsells.has(u.id)).map((u) => u.name),
+      requestedExtraTitles: requestOptions.filter((r) => chosenRequests.has(r.id)).map((r) => r.title),
     });
     reset();
     showErrors(result.fieldErrors);
@@ -212,6 +273,7 @@ export function initCheckout(root: HTMLElement) {
       say(`${result.message} Check the new total, then press “Confirm and pay” again.`, true);
       return;
     }
+    if (/extras for this stay have changed/i.test(result.message)) { say(result.message, true); void quote(); return; }
     if (result.status === 'uncertain') { form.hidden = true; say(result.message, true); statusEl.hidden = false; form.insertAdjacentElement('afterend', statusEl); return; }
     say(result.message, true);
   });

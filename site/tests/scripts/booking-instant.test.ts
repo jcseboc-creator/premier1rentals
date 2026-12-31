@@ -5,7 +5,7 @@ const res = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s
 const input = {
   checkIn: '2099-12-20', checkOut: '2099-12-23', guests: 4, firstName: 'Ana', lastName: 'Lee',
   email: 'ana@example.com', phone: '7605551234', message: '', smsConsent: false, termsAccepted: true, turnstileToken: 'tok',
-  ccToken: 'pm_1', protection: 'insurance' as const, rulesAccepted: true, expectedTotal: 1245, coupon: 'WELCOME10',
+  ccToken: 'pm_1', protection: 'insurance' as const, rulesAccepted: true, expectedTotal: 1245, coupon: 'WELCOME10', upsellIds: [] as string[],
 };
 const make = (fetchFn: ReturnType<typeof vi.fn>, sendEmail = vi.fn(async () => true)) => ({
   sendEmail,
